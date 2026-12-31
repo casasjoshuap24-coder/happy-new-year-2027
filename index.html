@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paputok 2027 Fireworks Show</title>
+<meta name="claude:search" content="An interactive online fireworks show welcoming 2027, with synthesized sounds and a countdown to midnight. Tap the night sky or press the paputok buttons to launch rockets, fountains, spinners, firecracker strings and a grand finale over a city skyline, with holiday music, Santa and his reindeer flying past, and a GCash card for sending a gift. Also called virtual paputok or New Year fireworks simulator.">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/motion@11.18.2/dist/motion.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;900&display=swap">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#05061a;font-family:Outfit,system-ui,sans-serif}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+  .glass{background:rgba(14,16,44,.55);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  .gold{background:linear-gradient(180deg,#fff7d6 10%,#ffc93c 55%,#ff6a3d);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 26px rgba(255,170,50,.45))}
+  .btn{transition:transform .12s,background .2s}
+  .btn:hover{background:rgba(255,255,255,.14)}
+  .btn:active{transform:scale(.93)}
+  button:focus-visible,input:focus-visible{outline:2px solid #ffd56a;outline-offset:2px}
+  #santa{position:fixed;left:0;top:max(330px,46%);width:min(520px,88vw);z-index:5;pointer-events:none;visibility:hidden}
+  #santa .hit{pointer-events:auto;cursor:pointer}
+  .bob{animation:bob 1.6s ease-in-out infinite alternate}
+  .leg{transform-box:fill-box;transform-origin:50% 0;animation:run .5s ease-in-out infinite alternate}
+  .leg.b{animation-delay:-.5s}
+  @keyframes bob{from{transform:translateY(-6px)}to{transform:translateY(8px)}}
+  @keyframes run{from{transform:rotate(28deg)}to{transform:rotate(-28deg)}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="text-white select-none" style="background:linear-gradient(180deg,#03041200 0%,#0b0c2a 60%,#2a1440 100%) #03040f">
+
+<canvas id="city" aria-hidden="true"></canvas>
+<canvas id="sky" class="cursor-crosshair touch-none" aria-label="Fireworks sky. Tap to launch."></canvas>
+
+<!-- Santa and his reindeer -->
+<div id="santa" aria-hidden="true">
+<svg viewBox="0 0 520 150" class="w-full overflow-visible" style="filter:drop-shadow(0 0 12px rgba(255,214,120,.55))">
+  <path d="M112 92Q260 108 470 55" stroke="#ffd34d" stroke-width="2.5" fill="none"/>
+  <g class="hit">
+    <g class="bob">
+      <path d="M28 62q-20 6-12 34l20 16h80q24-2 22-22l-8 4q-8 8-22 4l-6-22-20 14H52q-4-26-24-28z" fill="#c8102e" stroke="#ffd34d" stroke-width="4"/>
+      <path d="M22 130h112q20-2 18-18M48 112v18M108 112v18" stroke="#ffd34d" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M30 76Q6 34 40 30q30 0 26 46z" fill="#8a5a2b"/><path d="M32 40l20-14M36 33q-16-20 0-14 8 8 2 12 10-20 18-6 0 10-20 8" stroke="#22c55e" stroke-width="5" fill="none"/>
+      <path d="M66 92q-2-40 22-40t26 40z" fill="#e11d48"/><path d="M68 82h44" stroke="#1f1308" stroke-width="7"/><rect x="85" y="77" width="10" height="10" fill="#ffd34d"/>
+      <circle cx="91" cy="41" r="15" fill="#f7c9a3"/>
+      <path d="M76 43q2 26 17 24 16-2 14-24-8 10-15 3-8 8-16-3z" fill="#fff"/>
+      <circle cx="96" cy="37" r="2" fill="#222"/><circle cx="103" cy="44" r="4" fill="#ee9a85"/>
+      <path d="M76 32q8-26 32-12l-2 10z" fill="#e11d48"/><path d="M76 30q-14 0-16 18" stroke="#e11d48" stroke-width="9" fill="none" stroke-linecap="round"/>
+      <circle cx="60" cy="49" r="7" fill="#fff"/><path d="M75 31q16-8 33-2" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <path d="M104 66q16 4 14 22" stroke="#e11d48" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="118" cy="90" r="6" fill="#14532d"/>
+    </g>
+    <g class="bob" style="animation-delay:-0.2s"><g transform="translate(170 50)">
+      <g stroke="#7a4520" stroke-width="5" stroke-linecap="round"><path class="leg" d="M14 42v24"/><path class="leg b" d="M24 42v24"/><path class="leg b" d="M46 42v24"/><path class="leg" d="M56 42v24"/></g>
+      <ellipse cx="35" cy="36" rx="30" ry="15" fill="#a8652f"/><path d="M50 34L66 10l11 8-13 26z" fill="#a8652f"/>
+      <ellipse cx="75" cy="14" rx="13" ry="9" fill="#b9763d"/><circle cx="87" cy="16" r="3" fill="#3b2212"/><circle cx="77" cy="11" r="2" fill="#1b0f08"/>
+      <path d="M68 6C62-6 56-8 52-18M62-4l-10-1M71 5c2-12 8-15 8-25M76-8l9-6" stroke="#e7c58f" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M6 31l-9-6 4 13z" fill="#f3e2c4"/><path d="M53 25l13 9" stroke="#e11d48" stroke-width="5"/><circle cx="61" cy="34" r="4" fill="#ffd34d"/>
+    </g></g><g class="bob" style="animation-delay:-0.7s"><g transform="translate(285 36)">
+      <g stroke="#7a4520" stroke-width="5" stroke-linecap="round"><path class="leg" d="M14 42v24"/><path class="leg b" d="M24 42v24"/><path class="leg b" d="M46 42v24"/><path class="leg" d="M56 42v24"/></g>
+      <ellipse cx="35" cy="36" rx="30" ry="15" fill="#a8652f"/><path d="M50 34L66 10l11 8-13 26z" fill="#a8652f"/>
+      <ellipse cx="75" cy="14" rx="13" ry="9" fill="#b9763d"/><circle cx="87" cy="16" r="3" fill="#3b2212"/><circle cx="77" cy="11" r="2" fill="#1b0f08"/>
+      <path d="M68 6C62-6 56-8 52-18M62-4l-10-1M71 5c2-12 8-15 8-25M76-8l9-6" stroke="#e7c58f" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M6 31l-9-6 4 13z" fill="#f3e2c4"/><path d="M53 25l13 9" stroke="#e11d48" stroke-width="5"/><circle cx="61" cy="34" r="4" fill="#ffd34d"/>
+    </g></g><g class="bob" style="animation-delay:-1.1s"><g transform="translate(400 22)">
+      <g stroke="#7a4520" stroke-width="5" stroke-linecap="round"><path class="leg" d="M14 42v24"/><path class="leg b" d="M24 42v24"/><path class="leg b" d="M46 42v24"/><path class="leg" d="M56 42v24"/></g>
+      <ellipse cx="35" cy="36" rx="30" ry="15" fill="#a8652f"/><path d="M50 34L66 10l11 8-13 26z" fill="#a8652f"/>
+      <ellipse cx="75" cy="14" rx="13" ry="9" fill="#b9763d"/><circle cx="87" cy="16" r="3" fill="#3b2212"/><circle cx="77" cy="11" r="2" fill="#1b0f08"/>
+      <path d="M68 6C62-6 56-8 52-18M62-4l-10-1M71 5c2-12 8-15 8-25M76-8l9-6" stroke="#e7c58f" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M6 31l-9-6 4 13z" fill="#f3e2c4"/><path d="M53 25l13 9" stroke="#e11d48" stroke-width="5"/><circle cx="61" cy="34" r="4" fill="#ffd34d"/>
+    </g></g>
+  </g>
+</svg>
+<p class="absolute left-2 -top-8 glass whitespace-nowrap rounded-full px-3 py-1 text-xs sm:text-sm font-semibold">Ho ho ho! Manigong Bagong Taon!</p>
+</div>
+
+<!-- Header and countdown -->
+<header class="fixed top-0 inset-x-0 z-10 pointer-events-none text-center px-4 pt-4 sm:pt-7">
+  <p id="kicker" class="text-xs sm:text-sm font-semibold tracking-wide text-amber-200/80">Countdown to the New Year</p>
+  <h1 class="gold font-black leading-none text-6xl sm:text-8xl">2027</h1>
+  <p id="greet" class="text-base sm:text-2xl font-semibold mt-1">Manigong Bagong Taon!</p>
+  <div id="clock" class="mt-3 flex justify-center gap-2 tabular-nums"></div>
+</header>
+
+<!-- Controls -->
+<nav class="fixed bottom-0 inset-x-0 z-10 p-2 sm:p-4" aria-label="Paputok controls">
+  <div class="glass mx-auto max-w-3xl rounded-3xl p-2 sm:p-3 shadow-2xl">
+    <button id="gcash" class="btn mb-2 w-full rounded-2xl border border-sky-300/40 bg-sky-500/20 px-3 py-1.5 text-center text-xs sm:text-sm">
+      🎁 Pamasko via <b>GCash</b>: <b class="text-amber-200 tracking-wide">0909 562 9449</b> · <b>JOSHUA C.</b>
+      <span id="copied" class="ml-1 rounded-full bg-white/15 px-2 py-0.5" aria-live="polite">Tap to copy</span>
+    </button>
+    <div class="grid grid-cols-4 sm:grid-cols-7 gap-1.5 text-xs sm:text-sm font-semibold">
+      <button class="btn rounded-2xl py-2" data-act="kwitis"><span class="block text-2xl">🚀</span>Kwitis</button>
+      <button class="btn rounded-2xl py-2" data-act="lusis"><span class="block text-2xl">⛲</span>Fountain</button>
+      <button class="btn rounded-2xl py-2" data-act="trumpillo"><span class="block text-2xl">🌀</span>Trumpillo</button>
+      <button class="btn rounded-2xl py-2" data-act="hudas"><span class="block text-2xl">🧨</span>Sinturon</button>
+      <button class="btn rounded-2xl py-2" data-act="torotot"><span class="block text-2xl">📯</span>Torotot</button>
+      <button class="btn rounded-2xl py-2" data-act="santa"><span class="block text-2xl">🎅</span>Santa</button>
+      <button class="btn rounded-2xl py-2 bg-gradient-to-br from-amber-400 to-rose-500 text-slate-950" data-act="finale"><span class="block text-2xl">🎆</span>Finale</button>
+    </div>
+    <div class="mt-2 flex items-center justify-center gap-2 sm:gap-3 text-xs sm:text-sm">
+      <button id="auto" class="btn rounded-full px-3 py-1.5 border border-white/20" aria-pressed="true">Auto show: On</button>
+      <button id="music" class="btn rounded-full px-3 py-1.5 border border-white/20" aria-pressed="true">🎵 Music</button>
+      <button id="mute" class="btn rounded-full px-3 py-1.5 border border-white/20" aria-pressed="false">🔊 Sound</button>
+      <input id="vol" type="range" min="0" max="1" step="0.05" value="0.7" class="w-16 sm:w-32 accent-amber-400" aria-label="Volume">
+      <button id="full" class="btn rounded-full px-3 py-1.5 border border-white/20">⛶ Full</button>
+    </div>
+  </div>
+</nav>
+
+<!-- Start screen (browsers only allow sound after a tap) -->
+<div id="start" class="fixed inset-0 z-20 grid place-items-center bg-slate-950/70 p-6">
+  <div class="glass rounded-3xl p-7 sm:p-10 max-w-sm text-center shadow-2xl">
+    <div class="text-5xl">🎇</div>
+    <h2 class="gold text-4xl font-black mt-2">Paputok 2027</h2>
+    <p class="mt-3 text-slate-200">All the putok, none of the injuries. Turn up your volume and tap the sky to launch.</p>
+    <p class="mt-3 text-sm text-sky-200">Pamasko via GCash: <b class="select-text">0909 562 9449</b> (JOSHUA C.)</p>
+    <button id="go" class="btn mt-6 w-full rounded-full bg-gradient-to-r from-amber-300 to-rose-500 py-3 text-lg font-black text-slate-950" style="background-color:#fbbf24">Simulan ang putukan</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const sky = $('sky'), ctx = sky.getContext('2d');
+const city = $('city'), cctx = city.getContext('2d');
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.random() * a.length | 0];
+const HUES = [0, 18, 42, 55, 110, 175, 205, 260, 290, 330];
+const MAX = 5000;
+let W, H, S, started = false, auto = true, autoTimer = 1;
+let parts = [], rockets = [], emitters = [], timers = [], flash = 0, flashHue = 40;
+
+/* ---------- Sound: everything is synthesized, no audio files ---------- */
+const Sound = {
+  ac: null, out: null, noise: null, muted: false, vol: .7, voices: 0,
+  init() {
+    if (this.ac) return this.ac.resume();
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    const ac = this.ac = new AC();
+    const comp = ac.createDynamicsCompressor();
+    this.out = ac.createGain();
+    this.out.connect(comp); comp.connect(ac.destination);
+    this.noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
+    const d = this.noise.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const len = ac.sampleRate * 1.8 | 0, ir = ac.createBuffer(2, len, ac.sampleRate);
+    for (let c = 0; c < 2; c++) { const b = ir.getChannelData(c); for (let i = 0; i < len; i++) b[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 3; }
+    this.echo = ac.createConvolver(); this.echo.buffer = ir;
+    const wet = ac.createGain(); wet.gain.value = .22;
+    this.echo.connect(wet); wet.connect(this.out);
+    this.level(); ac.resume();
+  },
+  level() { if (this.out) this.out.gain.value = this.muted ? 0 : this.vol; },
+  ok() { return this.ac && !this.muted && this.voices < 60; },
+  play(src, filterType, freq, peak, dur, delay = 0, pan = 0, endFreq) {
+    const ac = this.ac, t = ac.currentTime + delay;
+    const f = ac.createBiquadFilter(), g = ac.createGain();
+    f.type = filterType; f.frequency.setValueAtTime(freq, t);
+    if (endFreq) f.frequency.exponentialRampToValueAtTime(endFreq, t + dur);
+    g.gain.setValueAtTime(.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + .006);
+    g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    src.connect(f); f.connect(g);
+    if (ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(this.out); }
+    else g.connect(this.out);
+    if (dur > .5) g.connect(this.echo);
+    this.voices++; src.onended = () => this.voices--;
+    src.start(t, src.buffer ? rand(0, .5) : 0); src.stop(t + dur + .02);
+  },
+  hiss(type, freq, peak, dur, delay, pan, end) {
+    const s = this.ac.createBufferSource(); s.buffer = this.noise; s.loop = true;
+    this.play(s, type, freq, peak, dur, delay, pan, end);
+  },
+  tone(wave, from, to, peak, dur, delay = 0, pan = 0) {
+    const o = this.ac.createOscillator(), t = this.ac.currentTime + delay;
+    o.type = wave; o.frequency.setValueAtTime(from, t);
+    o.frequency.exponentialRampToValueAtTime(to, t + dur);
+    this.play(o, 'lowpass', 4000, peak, dur, delay, pan);
+  },
+  whistle(pan, dur) { if (this.ok()) { this.tone('sine', rand(500, 700), rand(1500, 2100), .07, dur, 0, pan); this.hiss('bandpass', 2500, .08, dur, 0, pan); } },
+  boom(pan, size = 1) {
+    if (!this.ok()) return;
+    this.tone('sine', 120, 32, .8 * size, .7, 0, pan);
+    this.hiss('lowpass', 2600, .9 * size, 1.4 * size, 0, pan, 90);
+    this.hiss('highpass', 1200, .35 * size, .09, 0, pan);
+    this.hiss('lowpass', 500, .3 * size, 1.1, .28, -pan, 60);
+  },
+  crackle(pan, n = 18, span = 1) { for (let i = 0; i < n && this.ok(); i++) this.hiss('highpass', rand(2000, 5000), rand(.08, .25), .03, .2 + Math.random() * span, pan); },
+  pop(pan) { if (this.ok()) { this.hiss('highpass', 700, .7, .08, 0, pan); this.tone('square', 190, 50, .2, .06, 0, pan); } },
+  fountain(pan, dur) { if (this.ok()) { this.hiss('bandpass', 4200, .16, dur, 0, pan); this.crackle(pan, 25, dur - .3); } },
+  spin(pan, dur) { if (this.ok()) { this.tone('sawtooth', 300, 1300, .08, dur, 0, pan); this.hiss('bandpass', 1800, .2, dur, 0, pan, 5000); } },
+  horn() {
+    if (!this.ok()) return;
+    [0, .38, .76].forEach((d, i) => [233, 294].forEach(f => this.tone('sawtooth', f, f * (i === 2 ? 1.06 : 1.02), .22, i === 2 ? .9 : .3, d)));
+  }
+};
+/* ---------- Music: public-domain tunes played by the browser ---------- */
+const SONGS = [
+  { bpm: 208, // Jingle Bells
+    notes: 'E5 1 E5 1 E5 2 E5 1 E5 1 E5 2 E5 1 G5 1 C5 1.5 D5 .5 E5 4 F5 1 F5 1 F5 1.5 F5 .5 F5 1 E5 1 E5 1 E5 .5 E5 .5 E5 1 D5 1 D5 1 E5 1 D5 2 G5 2 E5 1 E5 1 E5 2 E5 1 E5 1 E5 2 E5 1 G5 1 C5 1.5 D5 .5 E5 4 F5 1 F5 1 F5 1.5 F5 .5 F5 1 E5 1 E5 1 E5 .5 E5 .5 G5 1 G5 1 F5 1 D5 1 C5 4',
+    bass: 'C C C C F C D G C C C C F C G C' },
+  { bpm: 112, // Auld Lang Syne
+    notes: 'G4 1 C5 1.5 C5 .5 C5 1 E5 1 D5 1.5 C5 .5 D5 1 E5 1 C5 1.5 C5 .5 E5 1 G5 1 A5 3 A5 1 G5 1.5 E5 .5 E5 1 C5 1 D5 1.5 C5 .5 D5 1 E5 1 C5 1.5 A4 .5 A4 1 G4 1 C5 4',
+    pickup: 1, bass: 'C G C F C G F C' }
+];
+const hz = n => { const m = /([A-G])(\d)/.exec(n); return 440 * 2 ** (({ C: -9, D: -7, E: -5, F: -4, G: -2, A: 0, B: 2 })[m[1]] / 12 + (m[2] - 4)); };
+const Music = {
+  on: true, song: 0, timer: 0, bus: null,
+  start() {
+    const ac = Sound.ac;
+    if (!ac || !this.on) return;
+    clearTimeout(this.timer);
+    this.bus?.disconnect();
+    this.bus = ac.createGain(); this.bus.gain.value = .5; this.bus.connect(Sound.out);
+    const s = SONGS[this.song], beat = 60 / s.bpm, t0 = ac.currentTime + .1, a = s.notes.split(' ');
+    let t = t0;
+    for (let i = 0; i < a.length; i += 2) {
+      const d = a[i + 1] * beat, f = hz(a[i]);
+      this.note('triangle', f, t, d * .95, .22); this.note('sine', f * 2, t, d * .6, .06);
+      t += d;
+    }
+    s.bass.split(' ').forEach((root, i) => {
+      for (let b = 0; b < 4; b++) {
+        const at = t0 + ((s.pickup || 0) + i * 4 + b) * beat;
+        if (at < t) this.note('sine', hz(root + (b % 2 ? 3 : 2)) * (b % 2 ? 1.5 : 1), at, beat * .8, b % 2 ? .07 : .16);
+        if (at < t && this.song === 0) this.note('square', 6200, at, .05, .012);
+      }
+    });
+    this.timer = setTimeout(() => { this.song = (this.song + 1) % SONGS.length; this.start(); }, (t - t0 + 1) * 1000);
+  },
+  stop() { clearTimeout(this.timer); this.bus?.disconnect(); this.bus = null; },
+  note(wave, f, t, d, peak) {
+    const ac = Sound.ac, o = ac.createOscillator(), g = ac.createGain();
+    o.type = wave; o.frequency.value = f;
+    g.gain.setValueAtTime(.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + .015);
+    g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g); g.connect(this.bus); o.start(t); o.stop(t + d + .02);
+  }
+};
+const panOf = x => Math.max(-1, Math.min(1, x / W * 2 - 1)) * .8;
+
+/* ---------- Particles ---------- */
+const sprites = new Map();
+function sprite(hue, white) {
+  const key = white ? 'w' : hue;
+  if (!sprites.has(key)) {
+    const c = document.createElement('canvas'); c.width = c.height = 32;
+    const g = c.getContext('2d'), r = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+    r.addColorStop(0, '#fff');
+    r.addColorStop(.2, white ? '#fff8d8' : `hsl(${hue} 100% 68%)`);
+    r.addColorStop(.45, white ? 'rgba(255,230,160,.25)' : `hsla(${hue},100%,55%,.25)`);
+    r.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = r; g.fillRect(0, 0, 32, 32);
+    sprites.set(key, c);
+  }
+  return sprites.get(key);
+}
+function spark(x, y, vx, vy, hue, o = {}) {
+  if (parts.length >= MAX) return;
+  parts.push({ x, y, vx, vy, img: sprite(hue, o.white), life: o.life || rand(50, 90), age: 0,
+    size: o.size || rand(6, 11), drag: o.drag || .965, g: o.g ?? .045, twinkle: o.twinkle, tx: o.tx, ty: o.ty });
+}
+
+function explode(x, y, hue = pick(HUES), type = pick(['peony', 'peony', 'ring', 'willow', 'double', 'crackle', 'heart'])) {
+  const pan = panOf(x), n = W < 600 ? 90 : 160, v = 7 * S;
+  flash = .16; flashHue = hue;
+  Sound.boom(pan, rand(.7, 1));
+  if (type === 'ring') {
+    const tilt = rand(.35, 1), rot = rand(0, 3.14);
+    for (let i = 0; i < 70; i++) {
+      const a = i / 70 * 6.283, cx = Math.cos(a) * v, cy = Math.sin(a) * v * tilt;
+      spark(x, y, cx * Math.cos(rot) - cy * Math.sin(rot), cx * Math.sin(rot) + cy * Math.cos(rot), hue);
+    }
+    for (let i = 0; i < 30; i++) spark(x, y, rand(-2, 2), rand(-2, 2), 0, { white: true });
+  } else if (type === 'heart') {
+    for (let i = 0; i < 90; i++) {
+      const t = i / 90 * 6.283;
+      spark(x, y, 16 * Math.sin(t) ** 3 * v / 17, -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t)) * v / 17, 335, { life: 80, g: .02 });
+    }
+  } else {
+    const willow = type === 'willow', second = pick(HUES);
+    for (let i = 0; i < n; i++) {
+      const a = rand(0, 6.283), sp = Math.sqrt(Math.random()) * v;
+      spark(x, y, Math.cos(a) * sp, Math.sin(a) * sp, willow ? 42 : hue,
+        willow ? { life: rand(100, 160), drag: .955, g: .05, size: rand(5, 8), twinkle: true }
+               : { twinkle: type === 'crackle' });
+    }
+    if (type === 'double') for (let i = 0; i < n / 2; i++) {
+      const a = i / (n / 2) * 6.283;
+      spark(x, y, Math.cos(a) * v * .5, Math.sin(a) * v * .5, second);
+    }
+    if (type === 'crackle' || willow) Sound.crackle(pan);
+  }
+}
+
+/* Spell a word in sparks */
+function writeSky(word) {
+  const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true });
+  c.width = 400; c.height = 130;
+  g.font = '900 120px Outfit, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff';
+  g.fillText(word, 200, 68);
+  const d = g.getImageData(0, 0, 400, 130).data, k = Math.min(W * .9 / 400, 2), cy = H * .46;
+  for (let y = 0; y < 130; y += 5) for (let x = 0; x < 400; x += 5)
+    if (d[(y * 400 + x) * 4 + 3] > 128)
+      spark(W / 2, cy, 0, 0, 42, { tx: W / 2 + (x - 200) * k, ty: cy + (y - 65) * k, life: 190, size: 5 + 4 * k });
+  Sound.boom(0, 1); Sound.crackle(0, 30, 2);
+}
+
+/* ---------- Paputok types ---------- */
+function kwitis(tx = rand(W * .12, W * .88), ty = rand(H * .22, H * .52), type) {
+  const x = tx + rand(-60, 60), y = H - 40, frames = rand(45, 70);
+  rockets.push({ x, y, vx: (tx - x) / frames, vy: (ty - y) / frames, t: frames, hue: pick(HUES), type });
+  Sound.whistle(panOf(x), frames / 60);
+}
+function lusis() {
+  const x = rand(W * .15, W * .85), hue = pick(HUES);
+  Sound.fountain(panOf(x), 3);
+  emitters.push({ t: 180, step() {
+    for (let i = 0; i < 6; i++) spark(x, H * .76, rand(-2, 2) * S, rand(-11, -5) * S, Math.random() < .5 ? hue : 42, { life: rand(35, 70), g: .18, drag: .98, size: rand(5, 8) });
+  } });
+}
+function trumpillo() {
+  const x = rand(W * .2, W * .8), y = H * rand(.55, .68), hue = pick(HUES);
+  let a = 0;
+  Sound.spin(panOf(x), 2.6);
+  emitters.push({ t: 160, step() {
+    a += .42;
+    for (let i = 0; i < 4; i++) {
+      const b = a + i * 1.571;
+      spark(x, y, Math.cos(b) * 6 * S, Math.sin(b) * 6 * S, i % 2 ? hue : 42, { life: 32, g: .02, size: 7 });
+    }
+  } });
+}
+function hudas() {
+  const x0 = rand(W * .2, W * .8), n = 28;
+  for (let i = 0; i < n; i++) later(i * rand(.085, .1), () => {
+    const x = x0 + Math.sin(i * .9) * 14, y = H * .34 + i * (H * .4 / n);
+    for (let k = 0; k < 16; k++) spark(x, y, rand(-5, 5) * S, rand(-5, 3) * S, pick([0, 18, 42]), { life: rand(15, 35), g: .15, size: rand(5, 10) });
+    flash = .08; flashHue = 25; Sound.pop(panOf(x));
+    if (i === n - 1) explode(x, y, 0, 'crackle');
+  });
+}
+function finale() {
+  for (let i = 0; i < 34; i++) later(i * .16, () => kwitis());
+  later(1, lusis); later(1.4, lusis); later(2.5, trumpillo);
+  later(6.6, () => writeSky('2027'));
+  later(7, Sound.horn.bind(Sound));
+  later(2, santaFly);
+}
+/* ---------- Santa flight and Motion animations ---------- */
+const anim = (el, keys, opts) => window.Motion && el ? Motion.animate(el, keys, opts) : null;
+let flying = false, santaClock = 4;
+function santaFly() {
+  if (flying) return;
+  flying = true;
+  const el = $('santa'), from = -el.offsetWidth - 40, to = innerWidth + 40, secs = 13, t0 = performance.now();
+  el.style.visibility = 'visible';
+  if (Sound.ok()) for (let i = 0; i < 24; i++) [2400, 3150].forEach(f => Sound.tone('sine', f, f * .99, .05, .12, i * .22));
+  (function move(now) {
+    const k = Math.min(1, Math.max(0, now - t0) / (secs * 1000));
+    const x = from + (to - from) * k, y = Math.sin(k * 9) * 26 - k * 50;
+    el.style.transform = `translate(${x}px,${y}px) rotate(${Math.cos(k * 9) * 4}deg)`;
+    const r = el.getBoundingClientRect();
+    if (Math.random() < .5) spark(r.left + r.width * .05, r.top + r.height * .75, rand(-1.5, 0), rand(-.3, 1), pick([42, 0, 110]), { size: 7, g: .03 });
+    if (k < 1) requestAnimationFrame(move);
+    else { el.style.visibility = 'hidden'; flying = false; santaClock = 14; }
+  })(t0);
+}
+$('santa').querySelector('.hit').onclick = () => {
+  const r = $('santa').getBoundingClientRect();
+  Sound.horn(); explode(r.left + r.width * .15, r.top + r.height, pick(HUES), 'heart');
+};
+function intro() {
+  if (!window.Motion) return;
+  anim(document.querySelector('header h1'), { scale: [.2, 1], rotate: [-8, 0] }, { type: 'spring', stiffness: 160, damping: 9 });
+  anim(document.querySelectorAll('nav [data-act]'), { opacity: [0, 1], y: [40, 0] }, { delay: Motion.stagger(.07), type: 'spring', stiffness: 260, damping: 18 });
+  anim(document.querySelector('header h1'), { y: [0, -7, 0] }, { duration: 3, repeat: Infinity, ease: 'easeInOut', delay: 1 });
+  anim($('gcash'), { boxShadow: ['0 0 0px rgba(56,189,248,0)', '0 0 22px rgba(56,189,248,.8)', '0 0 0px rgba(56,189,248,0)'] }, { duration: 1.8, repeat: Infinity });
+}
+const later = (sec, fn) => timers.push({ t: sec * 60, fn });
+const acts = { kwitis: () => kwitis(), lusis, trumpillo, hudas, finale, santa: santaFly, torotot: () => { Sound.horn(); for (let i = 0; i < 80; i++) spark(W / 2, H * .72, rand(-9, 9) * S, rand(-13, -3) * S, pick(HUES), { g: .2, size: 8 }); } };
+
+/* ---------- Countdown ---------- */
+const TARGET = new Date(2027, 0, 1).getTime();   // midnight, viewer's local time
+let wasBefore = Date.now() < TARGET, lastSec = -1;
+function tick() {
+  const left = TARGET - Date.now();
+  if (left <= 0) {
+    $('kicker').textContent = 'Welcome, new year';
+    $('greet').textContent = 'Happy New Year! Manigong Bagong Taon!';
+    $('clock').innerHTML = '';
+    if (wasBefore && started) { wasBefore = false; Music.song = 1; Music.start(); finale(); later(9, finale); later(18, finale); }
+    return;
+  }
+  const s = Math.ceil(left / 1000);
+  if (s === lastSec) return;
+  lastSec = s;
+  const units = [['days', s / 86400 | 0], ['hours', (s / 3600 | 0) % 24], ['mins', (s / 60 | 0) % 60], ['secs', s % 60]];
+  $('clock').innerHTML = units.filter(u => u[0] !== 'days' || u[1]).map(([l, v]) =>
+    `<div class="glass rounded-xl w-16 sm:w-20 py-1.5"><b class="block text-2xl sm:text-3xl">${String(v).padStart(2, '0')}</b><span class="text-[10px] sm:text-xs text-slate-300">${l}</span></div>`).join('');
+  if (s <= 10 && started && Sound.ok()) Sound.tone('square', 880, 880, .25, .15);
+}
+
+/* ---------- Scenery ---------- */
+function drawCity() {
+  cctx.clearRect(0, 0, W, H);
+  for (let i = 0; i < W * H / 6000; i++) {
+    cctx.fillStyle = `rgba(255,255,255,${rand(.15, .8)})`;
+    cctx.fillRect(rand(0, W), rand(0, H * .7), rand(.5, 1.8), rand(.5, 1.8));
+  }
+  [[.3, '#17163a', .12], [.21, '#0a0a20', .2]].forEach(([tall, color, lit]) => {
+    for (let x = 0; x < W;) {
+      const bw = rand(30, 80), bh = rand(H * .07, H * tall), top = H - bh;
+      cctx.fillStyle = color; cctx.fillRect(x, top, bw, bh);
+      for (let wy = top + 8; wy < H - 6; wy += 12) for (let wx = x + 6; wx < x + bw - 7; wx += 11)
+        if (Math.random() < lit) { cctx.fillStyle = pick(['#ffd97a', '#ffb45e', '#8fd8ff']); cctx.fillRect(wx, wy, 4, 5); }
+      x += bw + rand(0, 5);
+    }
+  });
+}
+function resize() {
+  const d = Math.min(devicePixelRatio || 1, 1.75);
+  W = innerWidth; H = innerHeight; S = Math.max(.6, Math.min(1.25, Math.min(W, H) / 750));
+  for (const c of [sky, city]) { c.width = W * d; c.height = H * d; c.getContext('2d').setTransform(d, 0, 0, d, 0, 0); }
+  drawCity();
+}
+
+/* ---------- Main loop ---------- */
+let last = performance.now(), acc = 0;
+function step() {
+  timers = timers.filter(t => --t.t > 0 || (due.push(t.fn), false));
+  due.splice(0).forEach(fn => fn());
+  if (started && auto && (autoTimer -= 1 / 60) <= 0) { kwitis(); if (Math.random() < .25) later(.25, () => kwitis()); autoTimer = rand(.7, 1.8); }
+  if (started && auto && !flying && (santaClock -= 1 / 60) <= 0) santaFly();
+  emitters = emitters.filter(e => (e.step(), --e.t > 0));
+  rockets = rockets.filter(r => {
+    r.x += r.vx; r.y += r.vy;
+    spark(r.x, r.y, rand(-.4, .4), rand(.3, 1.4), 42, { life: rand(14, 26), size: 6 });
+    if (--r.t > 0) return true;
+    explode(r.x, r.y, r.hue, r.type); return false;
+  });
+  parts = parts.filter(p => {
+    if (p.tx !== undefined && p.age < 140) { p.x += (p.tx - p.x) * .09; p.y += (p.ty - p.y) * .09; }
+    else { p.vx *= p.drag; p.vy = p.vy * p.drag + p.g; p.x += p.vx; p.y += p.vy; }
+    return ++p.age < p.life;
+  });
+  flash *= .9;
+}
+const due = [];
+function frame(now) {
+  acc += Math.min(now - last, 100); last = now;
+  let n = 0;
+  while (acc >= 1000 / 60) { step(); acc -= 1000 / 60; n++; }
+  if (n) {
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.globalAlpha = 1; ctx.fillStyle = `rgba(0,0,0,${1 - Math.pow(.76, n)})`;
+    ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'lighter';
+    for (const p of parts) {
+      const t = p.age / p.life;
+      ctx.globalAlpha = p.twinkle && t > .5 && Math.random() < .4 ? .1 : Math.min(1, (1 - t) * 1.8);
+      const s = p.size * (1 - t * .4) * 1.5;
+      ctx.drawImage(p.img, p.x - s / 2, p.y - s / 2, s, s);
+    }
+    ctx.globalAlpha = 1;
+    city.style.filter = flash > .01 ? `brightness(${1 + flash * 3})` : '';
+  }
+  tick();
+  requestAnimationFrame(frame);
+}
+
+/* ---------- Input ---------- */
+function begin() {
+  if (started) return;
+  started = true;
+  try { Sound.init(); } catch (e) { /* show still runs silently */ }
+  $('start').remove();
+  Music.start(); intro();
+  Sound.horn();
+  for (let i = 0; i < 5; i++) later(i * .25, () => kwitis());
+}
+$('go').onclick = begin;
+sky.addEventListener('pointerdown', e => { Sound.init(); kwitis(e.clientX, e.clientY); });
+document.querySelectorAll('[data-act]').forEach(b => b.onclick = () => { Sound.init(); acts[b.dataset.act](); });
+$('auto').onclick = e => { auto = !auto; e.target.textContent = 'Auto show: ' + (auto ? 'On' : 'Off'); e.target.setAttribute('aria-pressed', auto); };
+$('mute').onclick = e => { Sound.muted = !Sound.muted; Sound.level(); e.target.textContent = Sound.muted ? '🔇 Muted' : '🔊 Sound'; e.target.setAttribute('aria-pressed', Sound.muted); };
+$('music').onclick = e => { Music.on = !Music.on; Music.on ? Music.start() : Music.stop(); e.target.textContent = Music.on ? '🎵 Music' : '🎵 Music off'; e.target.setAttribute('aria-pressed', Music.on); };
+$('gcash').onclick = () => {
+  const done = ok => { $('copied').textContent = ok ? 'Copied! Salamat 💙' : 'Please type the number'; setTimeout(() => $('copied').textContent = 'Tap to copy', 2500); };
+  navigator.clipboard ? navigator.clipboard.writeText('09095629449').then(() => done(true), () => done(false)) : done(false);
+};
+$('vol').oninput = e => { Sound.vol = +e.target.value; Sound.level(); };
+$('full').onclick = () => {
+  const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+  p?.catch(() => {});
+};
+addEventListener('keydown', e => {
+  if (!started || e.repeat) return;
+  if (e.code === 'Space' && e.target === document.body) { e.preventDefault(); kwitis(); }
+  const k = { 1: 'kwitis', 2: 'lusis', 3: 'trumpillo', 4: 'hudas', 5: 'torotot', 6: 'finale', 7: 'santa' }[e.key];
+  if (k) acts[k]();
+});
+document.addEventListener('visibilitychange', () => { last = performance.now(); });
+addEventListener('resize', resize);
+anim($('start').firstElementChild, { opacity: [0, 1], scale: [.6, 1], y: [60, 0] }, { type: 'spring', stiffness: 200, damping: 16 });
+resize(); tick(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>
