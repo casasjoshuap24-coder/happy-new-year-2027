@@ -1,511 +1,436 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fil">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Paputok 2027 Fireworks Show</title>
-<meta name="claude:search" content="An interactive online fireworks show welcoming 2027, with synthesized sounds and a countdown to midnight. Tap the night sky or press the paputok buttons to launch rockets, fountains, spinners, firecracker strings and a grand finale over a city skyline, with holiday music, Santa and his reindeer flying past, and a GCash card for sending a gift. Also called virtual paputok or New Year fireworks simulator.">
-<script src="https://cdn.tailwindcss.com"></script>
-<script src="https://cdn.jsdelivr.net/npm/motion@11.18.2/dist/motion.js"></script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;900&display=swap">
+<title>Paputok 2027 Street Party</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
 <style>
-  html,body{margin:0;height:100%;overflow:hidden;background:#05061a;font-family:Outfit,system-ui,sans-serif}
-  canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
-  .glass{background:rgba(14,16,44,.55);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-  .gold{background:linear-gradient(180deg,#fff7d6 10%,#ffc93c 55%,#ff6a3d);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 26px rgba(255,170,50,.45))}
-  .btn{transition:transform .12s,background .2s}
-  .btn:hover{background:rgba(255,255,255,.14)}
-  .btn:active{transform:scale(.93)}
-  button:focus-visible,input:focus-visible{outline:2px solid #ffd56a;outline-offset:2px}
-  #santa{position:fixed;left:0;top:max(330px,46%);width:min(520px,88vw);z-index:5;pointer-events:none;visibility:hidden}
-  #santa .hit{pointer-events:auto;cursor:pointer}
-  .bob{animation:bob 1.6s ease-in-out infinite alternate}
-  .leg{transform-box:fill-box;transform-origin:50% 0;animation:run .5s ease-in-out infinite alternate}
-  .leg.b{animation-delay:-.5s}
-  @keyframes bob{from{transform:translateY(-6px)}to{transform:translateY(8px)}}
-  @keyframes run{from{transform:rotate(28deg)}to{transform:rotate(-28deg)}}
-  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  html,body{margin:0;height:100%;overflow:hidden;background:#141a4d;color:#fff;font-family:Outfit,system-ui,sans-serif;user-select:none}
+  canvas{display:block}
+  .ui{position:fixed;z-index:5}
+  .glass{background:linear-gradient(160deg,#ffffff24,#ffffff0a),#0b0f2eb8;border:1px solid #ffffff2e;backdrop-filter:blur(14px);box-shadow:0 12px 36px #0007}
+  button{font:800 14px Outfit,system-ui,sans-serif;border:0;border-radius:16px;padding:11px;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .15s,filter .15s}
+  button:hover{transform:translateY(-2px);filter:brightness(1.12)} button:active{transform:scale(.95)}
+  button:focus-visible{outline:3px solid #fff}
+  svg{width:20px;height:20px;flex:none}
+  #timer{left:50%;top:10px;transform:translateX(-50%);border-radius:20px;padding:8px 14px;text-align:center;white-space:nowrap}
+  #label{font-size:12px;color:#ffe08a;font-weight:600}
+  #units{display:flex;gap:6px;justify-content:center;margin-top:4px}
+  #units div{min-width:54px;border-radius:12px;background:#ffffff14;padding:2px 0;font-size:10px;opacity:.95}
+  #units b{display:block;font-size:28px;font-weight:900;font-variant-numeric:tabular-nums}
+  #mute,#full{right:10px;top:10px;width:44px;height:44px;border-radius:50%}
+  #full{top:62px}
+  #big{left:0;right:0;top:32%;text-align:center;font-size:min(42vw,220px);font-weight:900;color:#ffe566;text-shadow:0 0 40px #ff5a00;pointer-events:none}
+  #big.beat{animation:beat .9s ease-out}
+  @keyframes beat{from{transform:scale(1.5);opacity:0}30%{opacity:1}}
+  nav{left:50%;bottom:10px;transform:translateX(-50%);width:min(94vw,480px);border-radius:24px;padding:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;box-sizing:border-box}
+  #gcash{grid-column:1/-1;background:#1668d8;font-weight:600}
+  #light{background:linear-gradient(135deg,#ff4d6d,#c9182f)} #horn{background:linear-gradient(135deg,#ffb020,#d96c00)} #finale{background:linear-gradient(135deg,#d946ef,#7c22c9)}
+  nav small{grid-column:1/-1;text-align:center;font-size:10px;opacity:.75}
+  #start{inset:0;z-index:10;background:radial-gradient(circle at 50% 40%,#3b2a8acc,#070920ee);display:grid;place-content:center;justify-items:center;text-align:center;padding:24px}
+  #start h1{color:#ffd23f;font-size:clamp(32px,8vw,56px);font-weight:900;margin:0}
+  #go{background:linear-gradient(135deg,#ff4d6d,#ff9a1f);font-size:19px;padding:15px 28px;border-radius:40px}
+  @media(max-width:520px){#timer{left:10px;transform:none}#units div{min-width:48px}}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body class="text-white select-none" style="background:linear-gradient(180deg,#03041200 0%,#0b0c2a 60%,#2a1440 100%) #03040f">
+<body>
+<div id="timer" class="ui glass"><div id="label">Bago mag-2027</div>
+  <div id="units"><div><b id="h">00</b>oras</div><div><b id="m">00</b>minuto</div><div><b id="sec">00</b>segundo</div></div></div>
+<div id="big" class="ui"></div>
+<button id="mute" class="ui glass" aria-label="I-mute ang tunog"><i data-lucide="volume-2"></i></button>
+<button id="full" class="ui glass" aria-label="Fullscreen"><i data-lucide="maximize"></i></button>
+<audio id="song" src="mp3.mp3" loop preload="auto"></audio>
 
-<canvas id="city" aria-hidden="true"></canvas>
-<canvas id="sky" class="cursor-crosshair touch-none" aria-label="Fireworks sky. Tap to launch."></canvas>
-
-<!-- Santa and his reindeer -->
-<div id="santa" aria-hidden="true">
-<svg viewBox="0 0 520 150" class="w-full overflow-visible" style="filter:drop-shadow(0 0 12px rgba(255,214,120,.55))">
-  <path d="M112 92Q260 108 470 55" stroke="#ffd34d" stroke-width="2.5" fill="none"/>
-  <g class="hit">
-    <g class="bob">
-      <path d="M28 62q-20 6-12 34l20 16h80q24-2 22-22l-8 4q-8 8-22 4l-6-22-20 14H52q-4-26-24-28z" fill="#c8102e" stroke="#ffd34d" stroke-width="4"/>
-      <path d="M22 130h112q20-2 18-18M48 112v18M108 112v18" stroke="#ffd34d" stroke-width="5" fill="none" stroke-linecap="round"/>
-      <path d="M30 76Q6 34 40 30q30 0 26 46z" fill="#8a5a2b"/><path d="M32 40l20-14M36 33q-16-20 0-14 8 8 2 12 10-20 18-6 0 10-20 8" stroke="#22c55e" stroke-width="5" fill="none"/>
-      <path d="M66 92q-2-40 22-40t26 40z" fill="#e11d48"/><path d="M68 82h44" stroke="#1f1308" stroke-width="7"/><rect x="85" y="77" width="10" height="10" fill="#ffd34d"/>
-      <circle cx="91" cy="41" r="15" fill="#f7c9a3"/>
-      <path d="M76 43q2 26 17 24 16-2 14-24-8 10-15 3-8 8-16-3z" fill="#fff"/>
-      <circle cx="96" cy="37" r="2" fill="#222"/><circle cx="103" cy="44" r="4" fill="#ee9a85"/>
-      <path d="M76 32q8-26 32-12l-2 10z" fill="#e11d48"/><path d="M76 30q-14 0-16 18" stroke="#e11d48" stroke-width="9" fill="none" stroke-linecap="round"/>
-      <circle cx="60" cy="49" r="7" fill="#fff"/><path d="M75 31q16-8 33-2" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/>
-      <path d="M104 66q16 4 14 22" stroke="#e11d48" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="118" cy="90" r="6" fill="#14532d"/>
-    </g>
-    <g class="bob" style="animation-delay:-0.2s"><g transform="translate(170 50)">
-      <g stroke="#7a4520" stroke-width="5" stroke-linecap="round"><path class="leg" d="M14 42v24"/><path class="leg b" d="M24 42v24"/><path class="leg b" d="M46 42v24"/><path class="leg" d="M56 42v24"/></g>
-      <ellipse cx="35" cy="36" rx="30" ry="15" fill="#a8652f"/><path d="M50 34L66 10l11 8-13 26z" fill="#a8652f"/>
-      <ellipse cx="75" cy="14" rx="13" ry="9" fill="#b9763d"/><circle cx="87" cy="16" r="3" fill="#3b2212"/><circle cx="77" cy="11" r="2" fill="#1b0f08"/>
-      <path d="M68 6C62-6 56-8 52-18M62-4l-10-1M71 5c2-12 8-15 8-25M76-8l9-6" stroke="#e7c58f" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <path d="M6 31l-9-6 4 13z" fill="#f3e2c4"/><path d="M53 25l13 9" stroke="#e11d48" stroke-width="5"/><circle cx="61" cy="34" r="4" fill="#ffd34d"/>
-    </g></g><g class="bob" style="animation-delay:-0.7s"><g transform="translate(285 36)">
-      <g stroke="#7a4520" stroke-width="5" stroke-linecap="round"><path class="leg" d="M14 42v24"/><path class="leg b" d="M24 42v24"/><path class="leg b" d="M46 42v24"/><path class="leg" d="M56 42v24"/></g>
-      <ellipse cx="35" cy="36" rx="30" ry="15" fill="#a8652f"/><path d="M50 34L66 10l11 8-13 26z" fill="#a8652f"/>
-      <ellipse cx="75" cy="14" rx="13" ry="9" fill="#b9763d"/><circle cx="87" cy="16" r="3" fill="#3b2212"/><circle cx="77" cy="11" r="2" fill="#1b0f08"/>
-      <path d="M68 6C62-6 56-8 52-18M62-4l-10-1M71 5c2-12 8-15 8-25M76-8l9-6" stroke="#e7c58f" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <path d="M6 31l-9-6 4 13z" fill="#f3e2c4"/><path d="M53 25l13 9" stroke="#e11d48" stroke-width="5"/><circle cx="61" cy="34" r="4" fill="#ffd34d"/>
-    </g></g><g class="bob" style="animation-delay:-1.1s"><g transform="translate(400 22)">
-      <g stroke="#7a4520" stroke-width="5" stroke-linecap="round"><path class="leg" d="M14 42v24"/><path class="leg b" d="M24 42v24"/><path class="leg b" d="M46 42v24"/><path class="leg" d="M56 42v24"/></g>
-      <ellipse cx="35" cy="36" rx="30" ry="15" fill="#a8652f"/><path d="M50 34L66 10l11 8-13 26z" fill="#a8652f"/>
-      <ellipse cx="75" cy="14" rx="13" ry="9" fill="#b9763d"/><circle cx="87" cy="16" r="3" fill="#3b2212"/><circle cx="77" cy="11" r="2" fill="#1b0f08"/>
-      <path d="M68 6C62-6 56-8 52-18M62-4l-10-1M71 5c2-12 8-15 8-25M76-8l9-6" stroke="#e7c58f" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <path d="M6 31l-9-6 4 13z" fill="#f3e2c4"/><path d="M53 25l13 9" stroke="#e11d48" stroke-width="5"/><circle cx="61" cy="34" r="4" fill="#ffd34d"/>
-    </g></g>
-  </g>
-</svg>
-<p class="absolute left-2 -top-8 glass whitespace-nowrap rounded-full px-3 py-1 text-xs sm:text-sm font-semibold">Ho ho ho! Manigong Bagong Taon!</p>
-</div>
-
-<!-- Header and countdown -->
-<header class="fixed top-0 inset-x-0 z-10 pointer-events-none text-center px-4 pt-4 sm:pt-7">
-  <p id="kicker" class="text-xs sm:text-sm font-semibold tracking-wide text-amber-200/80">Countdown to the New Year</p>
-  <h1 class="gold font-black leading-none text-6xl sm:text-8xl">2027</h1>
-  <p id="greet" class="text-base sm:text-2xl font-semibold mt-1">Manigong Bagong Taon!</p>
-  <div id="clock" class="mt-3 flex justify-center gap-2 tabular-nums"></div>
-</header>
-
-<!-- Controls -->
-<nav class="fixed bottom-0 inset-x-0 z-10 p-2 sm:p-4" aria-label="Paputok controls">
-  <div class="glass mx-auto max-w-3xl rounded-3xl p-2 sm:p-3 shadow-2xl">
-    <button id="gcash" class="btn mb-2 w-full rounded-2xl border border-sky-300/40 bg-sky-500/20 px-3 py-1.5 text-center text-xs sm:text-sm">
-      🎁 Pamasko via <b>GCash</b>: <b class="text-amber-200 tracking-wide">0909 562 9449</b> · <b>JOSHUA C.</b>
-      <span id="copied" class="ml-1 rounded-full bg-white/15 px-2 py-0.5" aria-live="polite">Tap to copy</span>
-    </button>
-    <div class="grid grid-cols-4 sm:grid-cols-7 gap-1.5 text-xs sm:text-sm font-semibold">
-      <button class="btn rounded-2xl py-2" data-act="kwitis"><span class="block text-2xl">🚀</span>Kwitis</button>
-      <button class="btn rounded-2xl py-2" data-act="lusis"><span class="block text-2xl">⛲</span>Fountain</button>
-      <button class="btn rounded-2xl py-2" data-act="trumpillo"><span class="block text-2xl">🌀</span>Trumpillo</button>
-      <button class="btn rounded-2xl py-2" data-act="hudas"><span class="block text-2xl">🧨</span>Sinturon</button>
-      <button class="btn rounded-2xl py-2" data-act="torotot"><span class="block text-2xl">📯</span>Torotot</button>
-      <button class="btn rounded-2xl py-2" data-act="santa"><span class="block text-2xl">🎅</span>Santa</button>
-      <button class="btn rounded-2xl py-2 bg-gradient-to-br from-amber-400 to-rose-500 text-slate-950" data-act="finale"><span class="block text-2xl">🎆</span>Finale</button>
-    </div>
-    <div class="mt-2 flex items-center justify-center gap-2 sm:gap-3 text-xs sm:text-sm">
-      <button id="auto" class="btn rounded-full px-3 py-1.5 border border-white/20" aria-pressed="true">Auto show: On</button>
-      <button id="music" class="btn rounded-full px-3 py-1.5 border border-white/20" aria-pressed="true">🎵 Music</button>
-      <button id="mute" class="btn rounded-full px-3 py-1.5 border border-white/20" aria-pressed="false">🔊 Sound</button>
-      <input id="vol" type="range" min="0" max="1" step="0.05" value="0.7" class="w-16 sm:w-32 accent-amber-400" aria-label="Volume">
-      <button id="full" class="btn rounded-full px-3 py-1.5 border border-white/20">⛶ Full</button>
-    </div>
-  </div>
+<nav class="ui glass">
+  <button id="gcash"><i data-lucide="gift"></i><span>GCash ni Joshua: 0909 562 9449 (JOSHUA C.)</span><i data-lucide="copy"></i></button>
+  <button id="light"><i data-lucide="rocket"></i>Paputok</button>
+  <button id="horn"><i data-lucide="megaphone"></i>Torotot</button>
+  <button id="finale"><i data-lucide="party-popper"></i>Finale</button>
+  <small id="copied">Fan-made; hindi konektado o inendorso ni Manny Pacquiao.</small>
 </nav>
 
-<!-- Start screen (browsers only allow sound after a tap) -->
-<div id="start" class="fixed inset-0 z-20 grid place-items-center bg-slate-950/70 p-6">
-  <div class="glass rounded-3xl p-7 sm:p-10 max-w-sm text-center shadow-2xl">
-    <div class="text-5xl">🎇</div>
-    <h2 class="gold text-4xl font-black mt-2">Paputok 2027</h2>
-    <p class="mt-3 text-slate-200">All the putok, none of the injuries. Turn up your volume and tap the sky to launch.</p>
-    <p class="mt-3 text-sm text-sky-200">Pamasko via GCash: <b class="select-text">0909 562 9449</b> (JOSHUA C.)</p>
-    <button id="go" class="btn mt-6 w-full rounded-full bg-gradient-to-r from-amber-300 to-rose-500 py-3 text-lg font-black text-slate-950" style="background-color:#fbbf24">Simulan ang putukan</button>
-  </div>
+<div id="start" class="ui">
+  <h1>Paputok 2027</h1>
+  <p>Lakasan ang volume at sumali sa kalsada.</p>
+  <button id="go"><i data-lucide="play"></i>Simulan ang putukan</button>
 </div>
 
-<script>
-"use strict";
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 const $ = id => document.getElementById(id);
-const sky = $('sky'), ctx = sky.getContext('2d');
-const city = $('city'), cctx = city.getContext('2d');
-const rand = (a, b) => a + Math.random() * (b - a);
-const pick = a => a[Math.random() * a.length | 0];
-const HUES = [0, 18, 42, 55, 110, 175, 205, 260, 290, 330];
-const MAX = 5000;
-let W, H, S, started = false, auto = true, autoTimer = 1;
-let parts = [], rockets = [], emitters = [], timers = [], flash = 0, flashHue = 40;
+const rand = (a,b) => a + Math.random()*(b-a);
+const pick = a => a[Math.random()*a.length|0];
+const C = ['#ff4d6d','#ffd23f','#4dd8ff','#7dff7a','#ff7ae0','#ffffff','#ff9a3c'];
 
-/* ---------- Sound: everything is synthesized, no audio files ---------- */
-const Sound = {
-  ac: null, out: null, noise: null, muted: false, vol: .7, voices: 0,
-  init() {
-    if (this.ac) return this.ac.resume();
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    const ac = this.ac = new AC();
-    const comp = ac.createDynamicsCompressor();
-    this.out = ac.createGain();
-    this.out.connect(comp); comp.connect(ac.destination);
-    this.noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
-    const d = this.noise.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    const len = ac.sampleRate * 1.8 | 0, ir = ac.createBuffer(2, len, ac.sampleRate);
-    for (let c = 0; c < 2; c++) { const b = ir.getChannelData(c); for (let i = 0; i < len; i++) b[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 3; }
-    this.echo = ac.createConvolver(); this.echo.buffer = ir;
-    const wet = ac.createGain(); wet.gain.value = .22;
-    this.echo.connect(wet); wet.connect(this.out);
-    this.level(); ac.resume();
-  },
-  level() { if (this.out) this.out.gain.value = this.muted ? 0 : this.vol; },
-  ok() { return this.ac && !this.muted && this.voices < 60; },
-  play(src, filterType, freq, peak, dur, delay = 0, pan = 0, endFreq) {
-    const ac = this.ac, t = ac.currentTime + delay;
-    const f = ac.createBiquadFilter(), g = ac.createGain();
-    f.type = filterType; f.frequency.setValueAtTime(freq, t);
-    if (endFreq) f.frequency.exponentialRampToValueAtTime(endFreq, t + dur);
-    g.gain.setValueAtTime(.0001, t);
-    g.gain.exponentialRampToValueAtTime(peak, t + .006);
-    g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-    src.connect(f); f.connect(g);
-    if (ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(this.out); }
-    else g.connect(this.out);
-    if (dur > .5) g.connect(this.echo);
-    this.voices++; src.onended = () => this.voices--;
-    src.start(t, src.buffer ? rand(0, .5) : 0); src.stop(t + dur + .02);
-  },
-  hiss(type, freq, peak, dur, delay, pan, end) {
-    const s = this.ac.createBufferSource(); s.buffer = this.noise; s.loop = true;
-    this.play(s, type, freq, peak, dur, delay, pan, end);
-  },
-  tone(wave, from, to, peak, dur, delay = 0, pan = 0) {
-    const o = this.ac.createOscillator(), t = this.ac.currentTime + delay;
-    o.type = wave; o.frequency.setValueAtTime(from, t);
-    o.frequency.exponentialRampToValueAtTime(to, t + dur);
-    this.play(o, 'lowpass', 4000, peak, dur, delay, pan);
-  },
-  whistle(pan, dur) { if (this.ok()) { this.tone('sine', rand(500, 700), rand(1500, 2100), .07, dur, 0, pan); this.hiss('bandpass', 2500, .08, dur, 0, pan); } },
-  boom(pan, size = 1) {
-    if (!this.ok()) return;
-    this.tone('sine', 120, 32, .8 * size, .7, 0, pan);
-    this.hiss('lowpass', 2600, .9 * size, 1.4 * size, 0, pan, 90);
-    this.hiss('highpass', 1200, .35 * size, .09, 0, pan);
-    this.hiss('lowpass', 500, .3 * size, 1.1, .28, -pan, 60);
-  },
-  crackle(pan, n = 18, span = 1) { for (let i = 0; i < n && this.ok(); i++) this.hiss('highpass', rand(2000, 5000), rand(.08, .25), .03, .2 + Math.random() * span, pan); },
-  pop(pan) { if (this.ok()) { this.hiss('highpass', 700, .7, .08, 0, pan); this.tone('square', 190, 50, .2, .06, 0, pan); } },
-  fountain(pan, dur) { if (this.ok()) { this.hiss('bandpass', 4200, .16, dur, 0, pan); this.crackle(pan, 25, dur - .3); } },
-  spin(pan, dur) { if (this.ok()) { this.tone('sawtooth', 300, 1300, .08, dur, 0, pan); this.hiss('bandpass', 1800, .2, dur, 0, pan, 5000); } },
-  horn() {
-    if (!this.ok()) return;
-    [0, .38, .76].forEach((d, i) => [233, 294].forEach(f => this.tone('sawtooth', f, f * (i === 2 ? 1.06 : 1.02), .22, i === 2 ? .9 : .3, d)));
-  }
-};
-/* ---------- Music: public-domain tunes played by the browser ---------- */
-const SONGS = [
-  { bpm: 208, // Jingle Bells
-    notes: 'E5 1 E5 1 E5 2 E5 1 E5 1 E5 2 E5 1 G5 1 C5 1.5 D5 .5 E5 4 F5 1 F5 1 F5 1.5 F5 .5 F5 1 E5 1 E5 1 E5 .5 E5 .5 E5 1 D5 1 D5 1 E5 1 D5 2 G5 2 E5 1 E5 1 E5 2 E5 1 E5 1 E5 2 E5 1 G5 1 C5 1.5 D5 .5 E5 4 F5 1 F5 1 F5 1.5 F5 .5 F5 1 E5 1 E5 1 E5 .5 E5 .5 G5 1 G5 1 F5 1 D5 1 C5 4',
-    bass: 'C C C C F C D G C C C C F C G C' },
-  { bpm: 112, // Auld Lang Syne
-    notes: 'G4 1 C5 1.5 C5 .5 C5 1 E5 1 D5 1.5 C5 .5 D5 1 E5 1 C5 1.5 C5 .5 E5 1 G5 1 A5 3 A5 1 G5 1.5 E5 .5 E5 1 C5 1 D5 1.5 C5 .5 D5 1 E5 1 C5 1.5 A4 .5 A4 1 G4 1 C5 4',
-    pickup: 1, bass: 'C G C F C G F C' }
-];
-const hz = n => { const m = /([A-G])(\d)/.exec(n); return 440 * 2 ** (({ C: -9, D: -7, E: -5, F: -4, G: -2, A: 0, B: 2 })[m[1]] / 12 + (m[2] - 4)); };
-const Music = {
-  on: true, song: 0, timer: 0, bus: null,
-  start() {
-    const ac = Sound.ac;
-    if (!ac || !this.on) return;
-    clearTimeout(this.timer);
-    this.bus?.disconnect();
-    this.bus = ac.createGain(); this.bus.gain.value = .5; this.bus.connect(Sound.out);
-    const s = SONGS[this.song], beat = 60 / s.bpm, t0 = ac.currentTime + .1, a = s.notes.split(' ');
-    let t = t0;
-    for (let i = 0; i < a.length; i += 2) {
-      const d = a[i + 1] * beat, f = hz(a[i]);
-      this.note('triangle', f, t, d * .95, .22); this.note('sine', f * 2, t, d * .6, .06);
-      t += d;
-    }
-    s.bass.split(' ').forEach((root, i) => {
-      for (let b = 0; b < 4; b++) {
-        const at = t0 + ((s.pickup || 0) + i * 4 + b) * beat;
-        if (at < t) this.note('sine', hz(root + (b % 2 ? 3 : 2)) * (b % 2 ? 1.5 : 1), at, beat * .8, b % 2 ? .07 : .16);
-        if (at < t && this.song === 0) this.note('square', 6200, at, .05, .012);
-      }
-    });
-    this.timer = setTimeout(() => { this.song = (this.song + 1) % SONGS.length; this.start(); }, (t - t0 + 1) * 1000);
-  },
-  stop() { clearTimeout(this.timer); this.bus?.disconnect(); this.bus = null; },
-  note(wave, f, t, d, peak) {
-    const ac = Sound.ac, o = ac.createOscillator(), g = ac.createGain();
-    o.type = wave; o.frequency.value = f;
-    g.gain.setValueAtTime(.0001, t);
-    g.gain.exponentialRampToValueAtTime(peak, t + .015);
-    g.gain.exponentialRampToValueAtTime(.0001, t + d);
-    o.connect(g); g.connect(this.bus); o.start(t); o.stop(t + d + .02);
-  }
-};
-const panOf = x => Math.max(-1, Math.min(1, x / W * 2 - 1)) * .8;
+var composer;
+/* sound effects */
+let ac, out, noise, muted = false;
+function initSound(){
+  if (ac) return ac.resume();
+  ac = new (window.AudioContext || window.webkitAudioContext)();
+  out = ac.createGain(); out.gain.value = .5; out.connect(ac.destination);
+  noise = ac.createBuffer(1, ac.sampleRate*2, ac.sampleRate);
+  const d = noise.getChannelData(0);
+  for (let i=0;i<d.length;i++) d[i] = Math.random()*2-1;
+}
+function fade(src, node, peak, dur, delay){
+  const g = ac.createGain(), t = ac.currentTime+delay;
+  g.gain.setValueAtTime(peak,t); g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  node.connect(g); g.connect(out); src.start(t); src.stop(t+dur);
+}
+function hiss(type,freq,peak,dur,delay=0){
+  if (!ac || muted) return;
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter();
+  s.buffer = noise; f.type = type; f.frequency.value = freq; s.connect(f);
+  fade(s,f,peak,dur,delay);
+}
+function tone(type,a,b,peak,dur,delay=0){
+  if (!ac || muted) return;
+  const o = ac.createOscillator(); o.type = type;
+  o.frequency.setValueAtTime(a, ac.currentTime+delay);
+  o.frequency.exponentialRampToValueAtTime(b, ac.currentTime+delay+dur);
+  fade(o,o,peak,dur,delay);
+}
+const boom = () => { tone('sine',120,35,.6,.7); hiss('lowpass',1800,.6,1.2); for(let i=0;i<8;i++) hiss('highpass',3000,.1,.04,rand(.2,1)); };
+const toot = (delay=0) => { tone('sawtooth',233,250,.12,.5,delay); tone('sawtooth',294,312,.12,.5,delay); };
 
-/* ---------- Particles ---------- */
-const sprites = new Map();
-function sprite(hue, white) {
-  const key = white ? 'w' : hue;
-  if (!sprites.has(key)) {
-    const c = document.createElement('canvas'); c.width = c.height = 32;
-    const g = c.getContext('2d'), r = g.createRadialGradient(16, 16, 0, 16, 16, 16);
-    r.addColorStop(0, '#fff');
-    r.addColorStop(.2, white ? '#fff8d8' : `hsl(${hue} 100% 68%)`);
-    r.addColorStop(.45, white ? 'rgba(255,230,160,.25)' : `hsla(${hue},100%,55%,.25)`);
-    r.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = r; g.fillRect(0, 0, 32, 32);
-    sprites.set(key, c);
-  }
-  return sprites.get(key);
-}
-function spark(x, y, vx, vy, hue, o = {}) {
-  if (parts.length >= MAX) return;
-  parts.push({ x, y, vx, vy, img: sprite(hue, o.white), life: o.life || rand(50, 90), age: 0,
-    size: o.size || rand(6, 11), drag: o.drag || .965, g: o.g ?? .045, twinkle: o.twinkle, tx: o.tx, ty: o.ty });
-}
+/* scene */
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#141a4d');
+scene.fog = new THREE.Fog('#2b2468',35,95);
+const camera = new THREE.PerspectiveCamera(55,1,.1,200);
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
+document.body.prepend(renderer.domElement);
+const hemi = new THREE.HemisphereLight('#c8d0ff','#5a3350',1.8); scene.add(hemi);
+const sun = new THREE.DirectionalLight('#ffe2b0',1.6); sun.position.set(4,10,8); scene.add(sun);
 
-function explode(x, y, hue = pick(HUES), type = pick(['peony', 'peony', 'ring', 'willow', 'double', 'crackle', 'heart'])) {
-  const pan = panOf(x), n = W < 600 ? 90 : 160, v = 7 * S;
-  flash = .16; flashHue = hue;
-  Sound.boom(pan, rand(.7, 1));
-  if (type === 'ring') {
-    const tilt = rand(.35, 1), rot = rand(0, 3.14);
-    for (let i = 0; i < 70; i++) {
-      const a = i / 70 * 6.283, cx = Math.cos(a) * v, cy = Math.sin(a) * v * tilt;
-      spark(x, y, cx * Math.cos(rot) - cy * Math.sin(rot), cx * Math.sin(rot) + cy * Math.cos(rot), hue);
-    }
-    for (let i = 0; i < 30; i++) spark(x, y, rand(-2, 2), rand(-2, 2), 0, { white: true });
-  } else if (type === 'heart') {
-    for (let i = 0; i < 90; i++) {
-      const t = i / 90 * 6.283;
-      spark(x, y, 16 * Math.sin(t) ** 3 * v / 17, -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t)) * v / 17, 335, { life: 80, g: .02 });
-    }
-  } else {
-    const willow = type === 'willow', second = pick(HUES);
-    for (let i = 0; i < n; i++) {
-      const a = rand(0, 6.283), sp = Math.sqrt(Math.random()) * v;
-      spark(x, y, Math.cos(a) * sp, Math.sin(a) * sp, willow ? 42 : hue,
-        willow ? { life: rand(100, 160), drag: .955, g: .05, size: rand(5, 8), twinkle: true }
-               : { twinkle: type === 'crackle' });
-    }
-    if (type === 'double') for (let i = 0; i < n / 2; i++) {
-      const a = i / (n / 2) * 6.283;
-      spark(x, y, Math.cos(a) * v * .5, Math.sin(a) * v * .5, second);
-    }
-    if (type === 'crackle' || willow) Sound.crackle(pan);
-  }
-}
+const mats = {};
+const mat = (c,glow) => mats[c+glow] ||= glow ? new THREE.MeshBasicMaterial({color:c}) : new THREE.MeshLambertMaterial({color:c});
+function mesh(geo,c,x,y,z,p=scene,glow=false){ const m = new THREE.Mesh(geo,mat(c,glow)); m.position.set(x,y,z); p.add(m); return m; }
+const box = (w,h,d,...r) => mesh(new THREE.BoxGeometry(w,h,d),...r);
+const ball = (r,...a) => mesh(new THREE.SphereGeometry(r,18,14),...a);
+const tube = (r1,r2,h,...a) => mesh(new THREE.CylinderGeometry(r1,r2,h,14),...a);
+const cone = (r,h,...a) => mesh(new THREE.ConeGeometry(r,h,14),...a);
+const group = (x,y,z,p=scene) => { const g = new THREE.Group(); g.position.set(x,y,z); p.add(g); return g; };
 
-/* Spell a word in sparks */
-function writeSky(word) {
-  const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true });
-  c.width = 400; c.height = 130;
-  g.font = '900 120px Outfit, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff';
-  g.fillText(word, 200, 68);
-  const d = g.getImageData(0, 0, 400, 130).data, k = Math.min(W * .9 / 400, 2), cy = H * .46;
-  for (let y = 0; y < 130; y += 5) for (let x = 0; x < 400; x += 5)
-    if (d[(y * 400 + x) * 4 + 3] > 128)
-      spark(W / 2, cy, 0, 0, 42, { tx: W / 2 + (x - 200) * k, ty: cy + (y - 65) * k, life: 190, size: 5 + 4 * k });
-  Sound.boom(0, 1); Sound.crackle(0, 30, 2);
+/* street, houses, buntings */
+box(12,.2,100,'#565075',0,-.1,-35);
+for(let z=8;z>-70;z-=4) box(.18,.02,1.8,'#f4efd8',0,.01,z);
+for(const s of [-1,1]) for(let z=2;z>-64;z-=6.2){
+  const h = rand(4,8), x = s*10;
+  box(4.4,h,5.8,pick(['#7a4fb0','#2f8f9d','#b84a5f','#c08a3e','#3e6db5']),x,h/2,z);
+  box(5,.25,6.1,'#9b3b3b',x-s*.2,h+.1,z);
+  for(let y=1.6;y<h-.8;y+=2.2) for(const dz of [-1.5,1.5]) box(.1,1.1,1.2,'#ffd27a',x-s*2.22,y,z+dz,scene,true);
 }
+const flags = [];
+for(let z=-5;z>-45;z-=7) for(let i=0;i<=16;i++){
+  const f = cone(.28,.6,pick(C),-8+i,6.5-Math.sin(i/16*Math.PI),z,scene,true);
+  f.rotation.x = Math.PI; f.scale.z = .15; flags.push(f);
+}
+for(let i=0;i<250;i++) box(.14,.02,.09,pick(C),rand(-5.5,5.5),.02,rand(-30,7),scene,true).rotation.y = rand(0,3);
 
-/* ---------- Paputok types ---------- */
-function kwitis(tx = rand(W * .12, W * .88), ty = rand(H * .22, H * .52), type) {
-  const x = tx + rand(-60, 60), y = H - 40, frames = rand(45, 70);
-  rockets.push({ x, y, vx: (tx - x) / frames, vy: (ty - y) / frames, t: frames, hue: pick(HUES), type });
-  Sound.whistle(panOf(x), frames / 60);
+/* people: jumpers, torotot players, firework lighters */
+const people = [];
+function person(x,z,role){
+  const g = group(x,0,z), skin = pick(['#c98d63','#b9774f','#dca67a']), shirt = pick(C);
+  for(const s of [-1,1]){ tube(.13,.11,.8,'#25264a',s*.18,.4,0,g); box(.24,.14,.38,'#fff',s*.18,.07,.08,g); }
+  tube(.3,.36,.85,shirt,0,1.22,0,g);
+  ball(.36,skin,0,1.98,0,g); ball(.38,'#17100e',0,2.09,-.07,g);
+  for(const s of [-1,1]) ball(.045,'#111',s*.12,2,.34,g,true);
+  const arms = [-1,1].map(s => { const a = group(s*.38,1.55,0,g); tube(.09,.08,.7,skin,0,-.33,0,a); return a; });
+  if(role==='horn') cone(.2,.9,pick(C),0,1.85,.75,g).rotation.x = -Math.PI/2;
+  if(role==='fire'){ tube(.18,.18,.45,'#d7263d',x*.82,.22,z+.5); }
+  people.push({g,arms,role,x,z,phase:rand(0,6),jump:rand(5,8)});
 }
-function lusis() {
-  const x = rand(W * .15, W * .85), hue = pick(HUES);
-  Sound.fountain(panOf(x), 3);
-  emitters.push({ t: 180, step() {
-    for (let i = 0; i < 6; i++) spark(x, H * .76, rand(-2, 2) * S, rand(-11, -5) * S, Math.random() < .5 ? hue : 42, { life: rand(35, 70), g: .18, drag: .98, size: rand(5, 8) });
-  } });
-}
-function trumpillo() {
-  const x = rand(W * .2, W * .8), y = H * rand(.55, .68), hue = pick(HUES);
-  let a = 0;
-  Sound.spin(panOf(x), 2.6);
-  emitters.push({ t: 160, step() {
-    a += .42;
-    for (let i = 0; i < 4; i++) {
-      const b = a + i * 1.571;
-      spark(x, y, Math.cos(b) * 6 * S, Math.sin(b) * 6 * S, i % 2 ? hue : 42, { life: 32, g: .02, size: 7 });
-    }
-  } });
-}
-function hudas() {
-  const x0 = rand(W * .2, W * .8), n = 28;
-  for (let i = 0; i < n; i++) later(i * rand(.085, .1), () => {
-    const x = x0 + Math.sin(i * .9) * 14, y = H * .34 + i * (H * .4 / n);
-    for (let k = 0; k < 16; k++) spark(x, y, rand(-5, 5) * S, rand(-5, 3) * S, pick([0, 18, 42]), { life: rand(15, 35), g: .15, size: rand(5, 10) });
-    flash = .08; flashHue = 25; Sound.pop(panOf(x));
-    if (i === n - 1) explode(x, y, 0, 'crackle');
-  });
-}
-function finale() {
-  for (let i = 0; i < 34; i++) later(i * .16, () => kwitis());
-  later(1, lusis); later(1.4, lusis); later(2.5, trumpillo);
-  later(6.6, () => writeSky('2027'));
-  later(7, Sound.horn.bind(Sound));
-  later(2, santaFly);
-}
-/* ---------- Santa flight and Motion animations ---------- */
-const anim = (el, keys, opts) => window.Motion && el ? Motion.animate(el, keys, opts) : null;
-let flying = false, santaClock = 4;
-function santaFly() {
-  if (flying) return;
-  flying = true;
-  const el = $('santa'), from = -el.offsetWidth - 40, to = innerWidth + 40, secs = 13, t0 = performance.now();
-  el.style.visibility = 'visible';
-  if (Sound.ok()) for (let i = 0; i < 24; i++) [2400, 3150].forEach(f => Sound.tone('sine', f, f * .99, .05, .12, i * .22));
-  (function move(now) {
-    const k = Math.min(1, Math.max(0, now - t0) / (secs * 1000));
-    const x = from + (to - from) * k, y = Math.sin(k * 9) * 26 - k * 50;
-    el.style.transform = `translate(${x}px,${y}px) rotate(${Math.cos(k * 9) * 4}deg)`;
-    const r = el.getBoundingClientRect();
-    if (Math.random() < .5) spark(r.left + r.width * .05, r.top + r.height * .75, rand(-1.5, 0), rand(-.3, 1), pick([42, 0, 110]), { size: 7, g: .03 });
-    if (k < 1) requestAnimationFrame(move);
-    else { el.style.visibility = 'hidden'; flying = false; santaClock = 14; }
-  })(t0);
-}
-$('santa').querySelector('.hit').onclick = () => {
-  const r = $('santa').getBoundingClientRect();
-  Sound.horn(); explode(r.left + r.width * .15, r.top + r.height, pick(HUES), 'heart');
-};
-function intro() {
-  if (!window.Motion) return;
-  anim(document.querySelector('header h1'), { scale: [.2, 1], rotate: [-8, 0] }, { type: 'spring', stiffness: 160, damping: 9 });
-  anim(document.querySelectorAll('nav [data-act]'), { opacity: [0, 1], y: [40, 0] }, { delay: Motion.stagger(.07), type: 'spring', stiffness: 260, damping: 18 });
-  anim(document.querySelector('header h1'), { y: [0, -7, 0] }, { duration: 3, repeat: Infinity, ease: 'easeInOut', delay: 1 });
-  anim($('gcash'), { boxShadow: ['0 0 0px rgba(56,189,248,0)', '0 0 22px rgba(56,189,248,.8)', '0 0 0px rgba(56,189,248,0)'] }, { duration: 1.8, repeat: Infinity });
-}
-const later = (sec, fn) => timers.push({ t: sec * 60, fn });
-const acts = { kwitis: () => kwitis(), lusis, trumpillo, hudas, finale, santa: santaFly, torotot: () => { Sound.horn(); for (let i = 0; i < 80; i++) spark(W / 2, H * .72, rand(-9, 9) * S, rand(-13, -3) * S, pick(HUES), { g: .2, size: 8 }); } };
-
-/* ---------- Countdown ---------- */
-const TARGET = new Date(2027, 0, 1).getTime();   // midnight, viewer's local time
-let wasBefore = Date.now() < TARGET, lastSec = -1;
-function tick() {
-  const left = TARGET - Date.now();
-  if (left <= 0) {
-    $('kicker').textContent = 'Welcome, new year';
-    $('greet').textContent = 'Happy New Year! Manigong Bagong Taon!';
-    $('clock').innerHTML = '';
-    if (wasBefore && started) { wasBefore = false; Music.song = 1; Music.start(); finale(); later(9, finale); later(18, finale); }
-    return;
-  }
-  const s = Math.ceil(left / 1000);
-  if (s === lastSec) return;
-  lastSec = s;
-  const units = [['days', s / 86400 | 0], ['hours', (s / 3600 | 0) % 24], ['mins', (s / 60 | 0) % 60], ['secs', s % 60]];
-  $('clock').innerHTML = units.filter(u => u[0] !== 'days' || u[1]).map(([l, v]) =>
-    `<div class="glass rounded-xl w-16 sm:w-20 py-1.5"><b class="block text-2xl sm:text-3xl">${String(v).padStart(2, '0')}</b><span class="text-[10px] sm:text-xs text-slate-300">${l}</span></div>`).join('');
-  if (s <= 10 && started && Sound.ok()) Sound.tone('square', 880, 880, .25, .15);
-}
-
-/* ---------- Scenery ---------- */
-function drawCity() {
-  cctx.clearRect(0, 0, W, H);
-  for (let i = 0; i < W * H / 6000; i++) {
-    cctx.fillStyle = `rgba(255,255,255,${rand(.15, .8)})`;
-    cctx.fillRect(rand(0, W), rand(0, H * .7), rand(.5, 1.8), rand(.5, 1.8));
-  }
-  [[.3, '#17163a', .12], [.21, '#0a0a20', .2]].forEach(([tall, color, lit]) => {
-    for (let x = 0; x < W;) {
-      const bw = rand(30, 80), bh = rand(H * .07, H * tall), top = H - bh;
-      cctx.fillStyle = color; cctx.fillRect(x, top, bw, bh);
-      for (let wy = top + 8; wy < H - 6; wy += 12) for (let wx = x + 6; wx < x + bw - 7; wx += 11)
-        if (Math.random() < lit) { cctx.fillStyle = pick(['#ffd97a', '#ffb45e', '#8fd8ff']); cctx.fillRect(wx, wy, 4, 5); }
-      x += bw + rand(0, 5);
-    }
-  });
-}
-function resize() {
-  const d = Math.min(devicePixelRatio || 1, 1.75);
-  W = innerWidth; H = innerHeight; S = Math.max(.6, Math.min(1.25, Math.min(W, H) / 750));
-  for (const c of [sky, city]) { c.width = W * d; c.height = H * d; c.getContext('2d').setTransform(d, 0, 0, d, 0, 0); }
-  drawCity();
-}
-
-/* ---------- Main loop ---------- */
-let last = performance.now(), acc = 0;
-function step() {
-  timers = timers.filter(t => --t.t > 0 || (due.push(t.fn), false));
-  due.splice(0).forEach(fn => fn());
-  if (started && auto && (autoTimer -= 1 / 60) <= 0) { kwitis(); if (Math.random() < .25) later(.25, () => kwitis()); autoTimer = rand(.7, 1.8); }
-  if (started && auto && !flying && (santaClock -= 1 / 60) <= 0) santaFly();
-  emitters = emitters.filter(e => (e.step(), --e.t > 0));
-  rockets = rockets.filter(r => {
-    r.x += r.vx; r.y += r.vy;
-    spark(r.x, r.y, rand(-.4, .4), rand(.3, 1.4), 42, { life: rand(14, 26), size: 6 });
-    if (--r.t > 0) return true;
-    explode(r.x, r.y, r.hue, r.type); return false;
-  });
-  parts = parts.filter(p => {
-    if (p.tx !== undefined && p.age < 140) { p.x += (p.tx - p.x) * .09; p.y += (p.ty - p.y) * .09; }
-    else { p.vx *= p.drag; p.vy = p.vy * p.drag + p.g; p.x += p.vx; p.y += p.vy; }
-    return ++p.age < p.life;
-  });
-  flash *= .9;
-}
-const due = [];
-function frame(now) {
-  acc += Math.min(now - last, 100); last = now;
-  let n = 0;
-  while (acc >= 1000 / 60) { step(); acc -= 1000 / 60; n++; }
-  if (n) {
-    ctx.globalCompositeOperation = 'destination-out';
-    ctx.globalAlpha = 1; ctx.fillStyle = `rgba(0,0,0,${1 - Math.pow(.76, n)})`;
-    ctx.fillRect(0, 0, W, H);
-    ctx.globalCompositeOperation = 'lighter';
-    for (const p of parts) {
-      const t = p.age / p.life;
-      ctx.globalAlpha = p.twinkle && t > .5 && Math.random() < .4 ? .1 : Math.min(1, (1 - t) * 1.8);
-      const s = p.size * (1 - t * .4) * 1.5;
-      ctx.drawImage(p.img, p.x - s / 2, p.y - s / 2, s, s);
-    }
-    ctx.globalAlpha = 1;
-    city.style.filter = flash > .01 ? `brightness(${1 + flash * 3})` : '';
-  }
-  tick();
-  requestAnimationFrame(frame);
-}
-
-/* ---------- Input ---------- */
-function begin() {
-  if (started) return;
-  started = true;
-  try { Sound.init(); } catch (e) { /* show still runs silently */ }
-  $('start').remove();
-  Music.start(); intro();
-  Sound.horn();
-  for (let i = 0; i < 5; i++) later(i * .25, () => kwitis());
-}
-$('go').onclick = begin;
-sky.addEventListener('pointerdown', e => { Sound.init(); kwitis(e.clientX, e.clientY); });
-document.querySelectorAll('[data-act]').forEach(b => b.onclick = () => { Sound.init(); acts[b.dataset.act](); });
-$('auto').onclick = e => { auto = !auto; e.target.textContent = 'Auto show: ' + (auto ? 'On' : 'Off'); e.target.setAttribute('aria-pressed', auto); };
-$('mute').onclick = e => { Sound.muted = !Sound.muted; Sound.level(); e.target.textContent = Sound.muted ? '🔇 Muted' : '🔊 Sound'; e.target.setAttribute('aria-pressed', Sound.muted); };
-$('music').onclick = e => { Music.on = !Music.on; Music.on ? Music.start() : Music.stop(); e.target.textContent = Music.on ? '🎵 Music' : '🎵 Music off'; e.target.setAttribute('aria-pressed', Music.on); };
-$('gcash').onclick = () => {
-  const done = ok => { $('copied').textContent = ok ? 'Copied! Salamat 💙' : 'Please type the number'; setTimeout(() => $('copied').textContent = 'Tap to copy', 2500); };
-  navigator.clipboard ? navigator.clipboard.writeText('09095629449').then(() => done(true), () => done(false)) : done(false);
-};
-$('vol').oninput = e => { Sound.vol = +e.target.value; Sound.level(); };
-$('full').onclick = () => {
-  const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
-  p?.catch(() => {});
-};
-addEventListener('keydown', e => {
-  if (!started || e.repeat) return;
-  if (e.code === 'Space' && e.target === document.body) { e.preventDefault(); kwitis(); }
-  const k = { 1: 'kwitis', 2: 'lusis', 3: 'trumpillo', 4: 'hudas', 5: 'torotot', 6: 'finale', 7: 'santa' }[e.key];
-  if (k) acts[k]();
+const roles = ['jump','horn','fire'];
+[[3.2,1],[3.9,-1],[2.3,-3],[4.4,-5],[3,-7],[1.4,-9],[4,-11],[2,-14]].forEach(([x,z],i)=>{
+  person(-x,z,roles[i%3]); person(x,z-.6,roles[(i+1)%3]);
 });
-document.addEventListener('visibilitychange', () => { last = performance.now(); });
-addEventListener('resize', resize);
-anim($('start').firstElementChild, { opacity: [0, 1], scale: [.6, 1], y: [60, 0] }, { type: 'spring', stiffness: 200, damping: 16 });
-resize(); tick(); requestAnimationFrame(frame);
+
+/* Santa, sleigh and reindeer (nakaharap sa +x) */
+const santa = new THREE.Group(); scene.add(santa);
+const sleigh = group(-2,0,0,santa);
+box(1.8,.55,1,'#c9182f',0,0,0,sleigh); box(.3,.9,1,'#c9182f',-.95,.4,0,sleigh);
+for(const s of [-1,1]) box(2.3,.08,.08,'#ffd23f',.1,-.5,s*.45,sleigh);
+ball(.55,'#7a4a24',-.55,.65,0,sleigh);                       // sako
+ball(.42,'#d7263d',.2,.6,0,sleigh); ball(.27,'#efb892',.25,1.12,0,sleigh);
+ball(.25,'#fff',.42,.95,0,sleigh);                            // balbas
+cone(.27,.55,'#d7263d',.18,1.52,0,sleigh).rotation.z = .4; ball(.09,'#fff',.02,1.77,0,sleigh);
+const wave = group(.2,.8,.45,sleigh); tube(.1,.1,.55,'#d7263d',0,.25,0,wave); ball(.12,'#fff',0,.55,0,wave);
+const deer = [];
+for(let i=0;i<4;i++){
+  const d = group(i<2?.3:2, 0, i%2?.5:-.5, santa), legs=[];
+  ball(.34,'#9a6232',0,0,0,d).scale.set(1.5,.85,.8);
+  ball(.21,'#9a6232',.55,.38,0,d);
+  ball(.08,i===3?'#ff1f3d':'#2a1608',.76,.36,0,d,true);
+  for(const s of [-1,1]){ const a = tube(.03,.03,.5,'#f1e3c0',.48,.75,s*.14,d); a.rotation.x = s*.5; tube(.025,.025,.25,'#f1e3c0',.6,.82,s*.2,d).rotation.z = -.8; }
+  for(const lx of [-.3,.3]) for(const s of [-1,1]){ const l = group(lx,-.15,s*.15,d); tube(.055,.045,.5,'#7a4a24',0,-.25,0,l); legs.push(l); }
+  deer.push({d,legs,i});
+}
+box(3.6,.03,.03,'#ffd23f',0,.1,.5,santa,true); box(3.6,.03,.03,'#ffd23f',0,.1,-.5,santa,true);
+
+/* HAPPY NEW YEAR 2027: lumalabas habang dumaraan si Santa */
+const title = new THREE.Group(); title.position.z = -12; scene.add(title);
+const letters = [];
+[['HAPPY NEW YEAR',8.9,1],['2027',7,1.6]].forEach(([text,y,size])=>{
+  [...text].forEach((ch,i)=>{
+    if(ch===' ') return;
+    const c = document.createElement('canvas'); c.width = c.height = 128;
+    const g = c.getContext('2d');
+    g.font = '900 100px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.shadowColor = '#ff9a00'; g.shadowBlur = 18; g.lineWidth = 10;
+    g.strokeStyle = '#b3122b'; g.strokeText(ch,64,68); g.fillStyle = '#ffe566'; g.fillText(ch,64,68);
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false,fog:false}));
+    sp.position.set((i-(text.length-1)/2)*size*.95, y, 0); sp.scale.setScalar(0);
+    title.add(sp); letters.push({sp,size:size*1.4,on:0,v:0});
+  });
+});
+
+/* particles */
+function canvasDot(){ const c=document.createElement('canvas'); c.width=c.height=64; const g=c.getContext('2d'), r=g.createRadialGradient(32,32,0,32,32,32);
+  r.addColorStop(0,'#fff'); r.addColorStop(.4,'#fffc'); r.addColorStop(1,'#fff0'); g.fillStyle=r; g.fillRect(0,0,64,64); return new THREE.CanvasTexture(c); }
+const N = 4000, pos = new Float32Array(N*3), col = new Float32Array(N*3), P = Array.from({length:N},()=>({life:0}));
+const geo = new THREE.BufferGeometry();
+geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+geo.setAttribute('color',new THREE.BufferAttribute(col,3));
+const pts = new THREE.Points(geo,new THREE.PointsMaterial({size:.42,map:canvasDot(),vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));
+pts.frustumCulled = false; scene.add(pts);
+let cur = 0;
+function spark(x,y,z,vx,vy,vz,color,life){
+  Object.assign(P[cur],{x,y,z,vx,vy,vz,c:new THREE.Color(color),life,max:life});
+  cur = (cur+1)%N;
+}
+const rockets = [], flashColor = new THREE.Color();
+let flash = 0;
+const rocket = (x=rand(-10,10), z=rand(-32,-18), from=0) => rockets.push({x,z,y:from,top:rand(8,15)});
+function burst(x,y,z){
+  const c = pick(C), c2 = pick(C), v = rand(5,8), type = pick(['bola','bola','puso','singsing','ginto']);
+  for(let i=0;i<240;i++){
+    const a = i/240*6.283, u = rand(-1,1), r = Math.sqrt(1-u*u)*v, b = rand(0,6.283);
+    let vx = Math.cos(b)*r, vy = u*v, vz = Math.sin(b)*r;
+    if(type==='puso'){ vx = Math.sin(a)**3*v; vy = (13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))/16*v; vz = 0; }
+    if(type==='singsing'){ const k = i%2?1:.55; vx = Math.cos(a)*v*k; vy = Math.sin(a)*v*k; vz = 0; }
+    spark(x,y,z,vx,vy,vz, type==='ginto'?'#ffc247':i%3?c:c2, type==='ginto'?rand(2,3):rand(1.1,2));
+  }
+  flash = 1; flashColor.set(c);
+  boom();
+}
+
+
+/* mga karatula, watawat at cartoon na Manny */
+function canvasTex(w,h,draw){ const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d')); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; }
+function panel(w,h,tex,x,y,z,p=scene){ const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide,transparent:true})); m.position.set(x,y,z); p.add(m); return m; }
+function words(lines,bg){ return canvasTex(512,256,g=>{ if(bg){g.fillStyle=bg; g.fillRect(0,0,512,256);} g.textAlign='center'; g.textBaseline='middle';
+  lines.forEach(([t,c,size,y])=>{ g.font=`900 ${size}px system-ui`; g.fillStyle=c; g.fillText(t,256,y,490); }); }); }
+panel(3.8,1.9,words([['MANNY PACQUIAO','#fff',64,90],['Proud Filipino!','#ffd23f',52,180]],'#14205c'),-4.6,4.8,-6).rotation.y=.35;
+panel(3.8,1.9,words([['Happy New Year!','#ffd23f',62,95],['Bagong Taon, Bagong Pag-asa!','#fff',32,185]],'#a5162c'),4.6,4.8,-6).rotation.y=-.35;
+
+const flagTex = canvasTex(300,180,g=>{
+  g.fillStyle='#0038a8'; g.fillRect(0,0,300,90); g.fillStyle='#ce1126'; g.fillRect(0,90,300,90);
+  g.fillStyle='#fff'; g.beginPath(); g.moveTo(0,0); g.lineTo(156,90); g.lineTo(0,180); g.fill();
+  g.fillStyle='#fcd116'; g.strokeStyle='#fcd116'; g.lineWidth=5;
+  g.beginPath(); g.arc(52,90,17,0,7); g.fill();
+  for(let i=0;i<8;i++){ const a=i*Math.PI/4; g.beginPath(); g.moveTo(52,90); g.lineTo(52+Math.cos(a)*32,90+Math.sin(a)*32); g.stroke(); }
+  g.font='26px system-ui'; g.textAlign='center'; g.textBaseline='middle';
+  [[14,22],[14,160],[128,90]].forEach(([x,y])=>g.fillText('★',x,y));
+});
+
+const manny = group(0,0,.6);
+const SK='#c48660', HAIR='#140d0b', BLUE='#1741c4';
+for(const s of [-1,1]){
+  tube(.17,.13,.7,SK,s*.27,.65,0,manny);
+  tube(.17,.17,.28,BLUE,s*.27,.3,0,manny);                  // sapatos
+  box(.34,.18,.55,BLUE,s*.27,.12,.1,manny); box(.36,.06,.58,'#fff',s*.27,.03,.1,manny);
+  tube(.25,.28,.6,BLUE,s*.23,1.12,0,manny);                 // shorts
+}
+tube(.5,.52,.35,BLUE,0,1.42,0,manny);
+panel(.85,.3,words([['PACQUIAO','#fff',96,128]]),0,1.28,.56,manny);
+tube(.51,.51,.18,'#15131c',0,1.65,0,manny);                 // belt
+ball(.17,'#ffd23f',0,1.65,.49,manny).scale.z=.4;
+tube(.6,.47,.9,'#f7f7fb',0,2.18,0,manny);                   // t-shirt
+panel(.7,.5,words([['☀','#f5b800',150,85],['PILIPINAS','#1741c4',80,200]]),0,2.22,.62,manny);
+tube(.17,.19,.2,SK,0,2.7,0,manny);
+const head = group(0,3.3,0,manny);
+ball(.6,SK,0,0,0,head).scale.set(1,1.05,.95);
+ball(.63,HAIR,0,.17,-.13,head);
+ball(.3,HAIR,.12,.55,.22,head).scale.set(1.5,.55,1);        // buhok sa noo
+for(const s of [-1,1]){
+  ball(.13,SK,s*.6,-.02,0,head);
+  ball(.09,'#fff',s*.21,.05,.54,head,true); ball(.052,'#1c100a',s*.21,.05,.62,head,true);
+  box(.26,.07,.08,HAIR,s*.22,.22,.57,head).rotation.z=s*.14;
+  box(.05,.2,.05,HAIR,s*.2,-.33,.5,head).rotation.z=-s*.25;  // gilid ng goatee
+}
+ball(.11,'#b4734e',0,-.11,.57,head);
+box(.34,.05,.06,HAIR,0,-.23,.56,head);                       // bigote
+const mouth = ball(.11,'#7a2d2d',0,-.32,.52,head); mouth.scale.set(1.5,.4,.4);
+ball(.17,HAIR,0,-.48,.39,head).scale.set(1.4,.75,.8);        // balbas
+function arm(s){
+  const a=group(s*.62,2.48,0,manny);
+  tube(.24,.19,.36,'#f7f7fb',0,-.16,0,a); tube(.16,.12,.75,SK,0,-.6,0,a); ball(.19,SK,0,-1.04,0,a);
+  return a;
+}
+const fist=arm(-1), hold=arm(1);
+hold.rotation.z=1.15;
+const pole=group(.62+.95,2.05,.1,manny);
+tube(.035,.035,2.8,'#8a5a2b',0,.9,0,pole); ball(.09,'#ffd23f',0,2.32,0,pole);
+const flag=panel(1.7,1.05,flagTex,.87,1.72,0,pole);
+const fp=flag.geometry=new THREE.PlaneGeometry(1.7,1.05,20,6);
+for(const s of [-1,1]) tube(.16,.16,.4,'#d7263d',s*2.1,.2,1.2);
+function animateManny(T){
+  const hop = party ? Math.abs(Math.sin(T*6))*.35 : Math.abs(Math.sin(T*3))*.05;
+  manny.position.y=hop; manny.rotation.y=Math.sin(T*.9)*.18;
+  fist.rotation.x = T%6>4.5 ? -Math.abs(Math.sin(T*10))*1.3 : 0;
+  fist.rotation.z = -2.55 + Math.sin(T*(party?12:4))*.25;
+  head.rotation.z=Math.sin(T*2)*.05; head.rotation.y=Math.sin(T*1.3)*.2;
+  mouth.scale.y = party ? .5+Math.abs(Math.sin(T*9))*.5 : .4;
+  pole.rotation.z=Math.sin(T*2.5)*.07;
+  const v=fp.attributes.position;
+  for(let i=0;i<v.count;i++){ const x=v.getX(i)+.85; v.setZ(i,Math.sin(x*4-T*7)*.11*x); }
+  v.needsUpdate=true;
+  if(started) for(const s of [-1,1]) for(let k=0;k<3;k++) spark(s*2.1,.45,1.2,rand(-.6,.6),rand(3,6),rand(-.6,.6),pick(['#fff2a8','#ffd23f','#ffffff']),.8);
+}
+
+/* controls */
+let started = false, party = 0, flight = 0, auto = 1;
+const lightAll = () => { party = 4; hiss('bandpass',4000,.2,2); people.filter(p=>p.role==='fire').forEach((p,i)=>setTimeout(()=>rocket(p.x*.82,p.z+.5,.5),i*220)); };
+const horns = () => { party = 4; [0,.6,1.2].forEach(toot); };
+const finale = () => { flight = 0; letters.forEach(l=>l.on=0); horns(); for(let i=0;i<30;i++) setTimeout(rocket,i*190); };
+const song = $('song');
+$('go').onclick = () => {
+  goFull(); started = true; $('start').remove(); initSound();
+  song.play().catch(()=>$('label').textContent='Hindi ma-play ang mp3.mp3');
+  finale(); lightAll();
+};
+function goFull(){ document.documentElement.requestFullscreen?.().catch(()=>{}); }
+$('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : goFull();
+$('light').onclick = lightAll;
+$('horn').onclick = horns;
+$('finale').onclick = finale;
+$('mute').onclick = () => { muted = !muted; $('mute').innerHTML = `<i data-lucide="volume-${muted?'x':'2'}"></i>`; window.lucide?.createIcons(); song.muted = muted; };
+$('gcash').onclick = () => navigator.clipboard?.writeText('09095629449').then(()=>$('copied').textContent='Na-copy ang GCash number ni Joshua.');
+
+/* clock */
+const TARGET = new Date(2027,0,1).getTime();
+let before = Date.now() < TARGET;
+function tick(){
+  const s = Math.max(0,Math.ceil((TARGET-Date.now())/1000)), two = v => String(v).padStart(2,'0');
+  $('h').textContent = two(s/3600|0); $('m').textContent = two((s/60|0)%60); $('sec').textContent = two(s%60);
+  if(!s) $('label').textContent = 'Happy New Year 2027!';
+  const big = $('big'), txt = started && s>0 && s<=10 ? String(s) : '';
+  if(big.textContent !== txt){ big.textContent = txt; big.classList.remove('beat'); void big.offsetWidth; if(txt){ big.classList.add('beat'); tone('square',880,880,.15,.15); } }
+  if(!s && before && started){ before=false; finale(); lightAll(); setTimeout(finale,9000); }
+}
+setInterval(tick,200); tick(); window.lucide?.createIcons();
+
+/* dagdag na buhay: confetti, lobo, bituin, spotlight */
+const confetti = Array.from({length:180},()=>box(.14,.02,.09,pick(C),rand(-10,10),rand(0,13),rand(-18,4),scene,true));
+const balloons = Array.from({length:14},(_,i)=>{ const g=group((i%2?1:-1)*rand(4,9),rand(0,11),rand(-20,-6)); ball(.42,pick(C),0,0,0,g,true).scale.y=1.25; tube(.012,.012,1.1,'#fff',0,-1,0,g,true); return g; });
+for(let i=0;i<160;i++) ball(rand(.04,.09),'#ffffff',rand(-40,40),rand(9,30),-78,scene,true);
+const beams = [-6,6].map(x=>{ const g=group(x,0,-22); const m=new THREE.Mesh(new THREE.ConeGeometry(2.2,18,24,1,true),new THREE.MeshBasicMaterial({color:'#8fb8ff',transparent:true,opacity:.1,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide})); m.position.y=9; m.rotation.x=Math.PI; g.add(m); return g; });
+function liven(T,dt){
+  confetti.forEach((c,i)=>{ c.position.y -= dt*(1+i%3*.5); c.position.x += Math.sin(T*2+i)*dt*.6; c.rotation.x += dt*5; c.rotation.z += dt*3; if(c.position.y<0) c.position.y=13; });
+  balloons.forEach((b,i)=>{ b.position.y += dt*(.5+i%4*.15); b.rotation.z = Math.sin(T*1.5+i)*.15; if(b.position.y>13) b.position.y=-1; });
+  beams.forEach((b,i)=>b.rotation.z = Math.sin(T*.8+i*3)*.55);
+}
+/* kinang at buwan */
+composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene,camera));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.65,.5,.72));
+composer.addPass(new OutputPass());
+const moon = ball(2.4,'#fff1bd',-19,17,-70,scene,true); moon.material.fog = false;
+
+/* loop */
+let intro = 0, halfW = 10, prev = performance.now(), T = 0;
+function resize(){
+  camera.aspect = innerWidth/innerHeight;
+  camera.fov = camera.aspect<1 ? 72 : 55;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+  composer?.setSize(innerWidth,innerHeight);
+  halfW = Math.tan(camera.fov*Math.PI/360)*20.5*camera.aspect;
+  title.scale.x = title.scale.y = Math.min(1,halfW*1.8/14);
+  title.position.y = 8*(1-title.scale.y);
+}
+addEventListener('resize',resize); resize();
+
+renderer.setAnimationLoop(now => {
+  const dt = Math.min((now-prev)/1000,.05); prev = now; T += dt;
+  party = Math.max(0,party-dt);
+  if(started && (auto-=dt)<0){ rocket(); auto = rand(1,2.4); if(Math.random()<.4) toot(); }
+
+  for(const p of people){
+    const hop = p.role==='jump' || party;
+    p.g.position.y = hop ? Math.abs(Math.sin(T*p.jump+p.phase))*(party?.8:.5) : 0;
+    p.arms.forEach((a,i)=>{ const s = i?1:-1; a.rotation.z = hop ? s*(2.5+Math.sin(T*10+p.phase)*.3) : s*.3; a.rotation.x = p.role==='horn'&&!party ? -1.7 : 0; });
+    p.g.rotation.y = -p.x*.08;
+    if(started && p.role==='fire') spark(p.x*.82,.5,p.z+.5,rand(-.8,.8),rand(2,5),rand(-.8,.8),pick(['#ffd23f','#fff2a8','#ff9a3c']),.7);
+  }
+
+  flash = Math.max(0,flash-dt*2.5);
+  hemi.color.set('#c8d0ff').lerp(flashColor,flash*.7); hemi.intensity = 1.8+flash*1.2;
+  animateManny(T); liven(T,dt);
+  if(started && Math.floor(T/20)!==Math.floor((T-dt)/20)) finale();
+
+  // Santa: tumatawid sa langit, kaliwa pakanan
+  flight += dt;
+  const span = halfW*.75+4, x = -span + (flight*3.6)%(span*2), y = 6.4+Math.sin(T*1.6)*.7;
+  santa.position.set(x,y,-7);
+  santa.scale.setScalar(camera.aspect<1?.95:1.4);
+  santa.rotation.z = Math.cos(T*2)*.07;
+  wave.rotation.x = Math.sin(T*8)*.5;
+  deer.forEach(({d,legs,i})=>{ d.position.y = Math.sin(T*6-i)*.15; legs.forEach((l,k)=>l.rotation.z = Math.sin(T*11+i+(k>1?2:0))*.8); });
+  for(let i=0;i<3;i++) spark(x-4,y+rand(-.6,.3),-7,rand(-1,0),rand(-.5,.3),0,pick(['#ffe566','#ffffff','#4dd8ff']),1);
+
+  for(const l of letters){
+    if(started && x*1.32-2 > l.sp.position.x*title.scale.x) l.on = 1;
+    l.v += (l.on-l.v)*Math.min(1,dt*6);
+    l.sp.scale.setScalar(l.v*l.size*(1+.06*Math.sin(T*4+l.sp.position.x)));
+  }
+  flags.forEach((f,i)=>f.rotation.z = Math.sin(T*3+i)*.18);
+
+  for(let i=rockets.length-1;i>=0;i--){
+    const r = rockets[i]; r.y += 11*dt;
+    spark(r.x,r.y,r.z,rand(-.3,.3),-1,0,'#ffd98a',.4);
+    if(r.y>=r.top){ rockets.splice(i,1); burst(r.x,r.y,r.z); }
+  }
+  for(let i=0;i<N;i++){
+    const s = P[i];
+    if(s.life<=0){ col.fill(0,i*3,i*3+3); continue; }
+    s.life -= dt;
+    const drag = Math.pow(.3,dt);
+    s.vx*=drag; s.vz*=drag; s.vy = s.vy*drag-2.5*dt;
+    s.x+=s.vx*dt; s.y+=s.vy*dt; s.z+=s.vz*dt;
+    const f = Math.max(0,Math.min(1,s.life/s.max*1.6));
+    pos.set([s.x,s.y,s.z],i*3); col.set([s.c.r*f,s.c.g*f,s.c.b*f],i*3);
+  }
+  geo.attributes.position.needsUpdate = geo.attributes.color.needsUpdate = true;
+  camera.position.set(Math.sin(T*.25)*.6, 3.2, camera.aspect<1?10:8.5);
+  camera.lookAt(0,2.6,-6);
+  if(started) intro = Math.min(1,intro+dt/4);
+  const e = 1-(1-intro)**3;
+  camera.position.y += (1-e)*5; camera.position.z += (1-e)*9; camera.lookAt(0,2.6,-6);
+  composer.render();
+  /* banayad na liwanag */
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = .75;
+    composer.passes[1].strength = .2;
+    composer.passes[1].threshold = .9;
+    pts.material.size = .3;
+    pts.material.opacity = .75;
+    beams.forEach(b => b.children[0].material.opacity = .04);
+    moon.material = new THREE.MeshBasicMaterial({color:'#b8ae86', fog:false});
+    document.getElementById('big').style.textShadow = '0 5px 0 #a3182f';
+});
 </script>
 </body>
 </html>
